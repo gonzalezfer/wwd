@@ -25,6 +25,7 @@
     ]
   },
   {
+    "visible": false,
     "tipo": "imagen",
     "archivo": "/img/networking_ad.png",
     "titulo": {
@@ -103,24 +104,24 @@
     "tipo": "imagen",
     "archivo": "/img/desarrolladores_latam.jpg",
     "titulo": {
-      "es": "Conéctate con<br>Desarrolladores LATAM.",
-      "en": "Connect with<br>LATAM Developers.",
-      "pt": "Conecte-se com<br>Desenvolvedores LATAM."
+      "es": "Proyectos hechos<br>por la comunidad.",
+      "en": "Projects built<br>by the community.",
+      "pt": "Projetos feitos<br>pela comunidade."
     },
     "descripcion": {
-      "es": "Un espacio sencillo para compartir dudas, proyectos y charlas con otros programadores de la región que también están aprendiendo y construyendo.",
-      "en": "A simple space to share questions, projects, and talks with other developers in the region who are also learning and building.",
-      "pt": "Um espaço simples para compartilhar dúvidas, projetos e conversas com outros desenvolvedores da região que também estão aprendendo e construindo."
+      "es": "Mira algunas de las apps, experimentos y herramientas que han compartido otros miembros mientras aprenden y construyen.",
+      "en": "Check out some of the apps, experiments, and tools shared by other members while learning and building.",
+      "pt": "Confira alguns dos apps, experimentos e ferramentas que outros membros compartilharam enquanto aprendem e constroem."
     },
     "botones": [
       {
         "texto": {
-          "es": "Próximos Eventos",
-          "en": "Upcoming Events",
-          "pt": "Próximos Eventos"
+          "es": "Ver Proyectos",
+          "en": "View Projects",
+          "pt": "Ver Projetos"
         },
         "link": "#comunidad",
-        "tab": "eventos"
+        "tab": "projects"
       }
     ]
   }

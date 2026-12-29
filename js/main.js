@@ -1579,6 +1579,10 @@ function getCurrentChicagoTime() {
                             e.preventDefault();
                             if (tabName === 'networking-modal') {
                                 openNetworkingModal();
+                            } else if (tabName === 'proyectos' || tabName === 'projects') {
+                                switchPage('projects');
+                            } else if (VALID_PAGES.includes(tabName)) {
+                                switchPage(tabName);
                             } else {
                                 scrollToSection(`content-${tabName}`);
                             }

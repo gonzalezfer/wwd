@@ -105,24 +105,24 @@
     "tipo": "imagen",
     "archivo": "/img/desarrolladores_latam.jpg",
     "titulo": {
-      "ja": "開発者同士で<br>気軽に繋がろう。",
-      "en": "Connect with<br>Fellow Developers.",
-      "es": "Conéctate con<br>Desarrolladores."
+      "ja": "コミュニティの<br>プロジェクト。",
+      "en": "Projects built<br>by the community.",
+      "es": "Proyectos hechos<br>por la comunidad."
     },
     "descripcion": {
-      "ja": "疑問やプロジェクトを気軽に共有し、同じように学び開発している仲間と交流できるシンプルな場です。",
-      "en": "A simple space to share questions, projects, and talks with other developers who are also learning and building.",
-      "es": "Un espacio sencillo para compartir dudas, proyectos y charlas con otros programadores que también están aprendiendo y construyendo."
+      "ja": "メンバーが学びながら開発・共有しているアプリやツール、実験的な作品をいくつか紹介しています。",
+      "en": "Check out some of the apps, experiments, and tools shared by other members while learning and building.",
+      "es": "Mira algunas de las apps, experimentos y herramientas que han compartido otros miembros mientras aprenden y construyen."
     },
     "botones": [
       {
         "texto": {
-          "ja": "今後のイベント",
-          "en": "Upcoming Events",
-          "es": "Próximos Eventos"
+          "ja": "プロジェクトを見る",
+          "en": "View Projects",
+          "es": "Ver Proyectos"
         },
         "link": "#comunidad",
-        "tab": "eventos"
+        "tab": "projects"
       }
     ]
   }

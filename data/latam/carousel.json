@@ -101,16 +101,16 @@
   },
   {
     "tipo": "imagen",
-    "archivo": "https://images.pexels.com/photos/8134019/pexels-photo-8134019.jpeg?auto=compress&cs=tinysrgb&w=1260",
+    "archivo": "/img/desarrolladores_latam.jpg",
     "titulo": {
-      "es": "Conéctate con Líderes<br>y Desarrolladores LATAM.",
-      "en": "Connect with Leaders<br>and LATAM Developers.",
-      "pt": "Conecte-se com Líderes<br>e Desenvolvedores LATAM."
+      "es": "Conéctate con<br>Desarrolladores LATAM.",
+      "en": "Connect with<br>LATAM Developers.",
+      "pt": "Conecte-se com<br>Desenvolvedores LATAM."
     },
     "descripcion": {
-      "es": "Participa en eventos exclusivos, mentorías, talleres prácticos y proyectos colaborativos para impulsar tu carrera en el desarrollo de software.",
-      "en": "Participate in exclusive events, mentorships, hands-on workshops, and collaborative projects to boost your software development career.",
-      "pt": "Participe de eventos exclusivos, mentorias, workshops práticos e projetos colaborativos para impulsionar sua carreira no desenvolvimento de software."
+      "es": "Un espacio sencillo para compartir dudas, proyectos y charlas con otros programadores de la región que también están aprendiendo y construyendo.",
+      "en": "A simple space to share questions, projects, and talks with other developers in the region who are also learning and building.",
+      "pt": "Um espaço simples para compartilhar dúvidas, projetos e conversas com outros desenvolvedores da região que também estão aprendendo e construindo."
     },
     "botones": [
       {

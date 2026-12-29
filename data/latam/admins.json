@@ -10,6 +10,7 @@
     },
     "foto": "/img/default_profile.png",
     "banner": "/img/default_banner.png",
+    "marco": "/img/marco_tarjeta_demo.svg",
     "roles": {
       "es": [
         "Moderador"
@@ -52,6 +53,7 @@
     },
     "foto": "https://i.pinimg.com/1200x/82/09/3c/82093c4e4a209c6ae1756429ffe23572.jpg",
     "banner": "https://i.pinimg.com/originals/a3/30/8c/a3308c2100e2526873b3ae8b3ab47b57.gif",
+    "marco": "/img/marco_tarjeta_demo.svg",
     "roles": {
       "es": [
         "Propietario"
@@ -85,6 +87,7 @@
     },
     "foto": "/img/jota_mejia.jpeg",
     "banner": "https://i.pinimg.com/originals/27/53/59/27535979db8dcdd20b4b954dc5547ac2.gif",
+    "marco": "/img/marco_tarjeta_demo.svg",
     "roles": {
       "es": [
         "Fundador"
@@ -169,6 +172,7 @@
     },
     "foto": "/img/default_profile.png",
     "banner": "https://i.pinimg.com/originals/80/ec/77/80ec77932091113c4970a88f69b9bb4f.gif",
+    "marco": "/img/marco_tarjeta_demo.svg",
     "roles": {
       "es": [
         "Moderador"
@@ -248,7 +252,7 @@
       "pt": "Frontend Developer"
     },
     "foto": "/img/luis_medina.jpeg",
-    "banner": "/img/luis_medina_banner.gif",
+    "banner": "/img/default_banner.png",
     "roles": {
       "es": [
         "Moderador"
@@ -370,7 +374,7 @@
       "pt": "Backend Developer"
     },
     "foto": "/img/jesus_ramos.jpeg",
-    "banner": "/img/jesus_ramos_banner.gif",
+    "banner": "/img/default_banner.png",
     "roles": {
       "es": [
         "Moderador"

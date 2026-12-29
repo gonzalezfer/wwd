@@ -4423,10 +4423,39 @@
 
             overflow: hidden;
 
+            border-radius: inherit;
+
             z-index: 1;
 
             pointer-events: none;
 
+        }
+
+        /* Soporte para marco SVG externo basado en plantilla_marco_tarjeta.svg (660x880 sobre 560x780) */
+        #admins-grid,
+        #colaboradores-grid {
+            padding: 28px 26px 32px;
+            gap: 34px;
+        }
+
+        .admin-card.has-frame {
+            overflow: visible;
+            border-color: transparent;
+        }
+
+        .admin-card-frame {
+            position: absolute;
+            top: -6.4103%;
+            bottom: -6.4103%;
+            left: -8.9286%;
+            right: -8.9286%;
+            width: 117.8571%;
+            height: 112.8205%;
+            max-width: none;
+            pointer-events: none;
+            z-index: 5;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
 

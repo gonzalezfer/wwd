@@ -2439,13 +2439,15 @@ function getCurrentChicagoTime() {
                 if (visibleAdmins && visibleAdmins.length > 0) {
                     visibleAdmins.forEach(admin => {
                         const card = document.createElement('div');
-                        card.className = 'card admin-card';
+                        const frameSrc = admin.marco || admin.frame || '';
+                        card.className = frameSrc ? 'card admin-card has-frame' : 'card admin-card';
                         card.setAttribute('role', 'button');
                         card.setAttribute('tabindex', '0');
                         card.setAttribute('aria-label', `Perfil de ${admin.nombre}`);
                         const defaultPhoto = '/img/default_profile.png';
                         const photoSrc = admin.foto || defaultPhoto;
                         const socialsHtml = buildSocialLinksHtml(admin.links);
+                        const frameHtml = frameSrc ? `<img src="${frameSrc}" alt="" class="admin-card-frame" aria-hidden="true">` : '';
 
                         card.innerHTML = `
                             <div class="admin-bg-wrapper">
@@ -2459,6 +2461,7 @@ function getCurrentChicagoTime() {
                                     ${socialsHtml}
                                 </div>
                             </div>
+                            ${frameHtml}
                         `;
 
                         const bgImg = card.querySelector('.admin-bg-img');
@@ -2483,13 +2486,15 @@ function getCurrentChicagoTime() {
                 if (visibleColabs && visibleColabs.length > 0) {
                     visibleColabs.forEach(colaborador => {
                         const card = document.createElement('div');
-                        card.className = 'card admin-card';
+                        const frameSrc = colaborador.marco || colaborador.frame || '';
+                        card.className = frameSrc ? 'card admin-card has-frame' : 'card admin-card';
                         card.setAttribute('role', 'button');
                         card.setAttribute('tabindex', '0');
                         card.setAttribute('aria-label', `Perfil de ${colaborador.nombre}`);
                         const defaultPhoto = '/img/default_profile.png';
                         const photoSrc = colaborador.foto || defaultPhoto;
                         const socialsHtml = buildSocialLinksHtml(colaborador.links);
+                        const frameHtml = frameSrc ? `<img src="${frameSrc}" alt="" class="admin-card-frame" aria-hidden="true">` : '';
 
                         card.innerHTML = `
                             <div class="admin-bg-wrapper">
@@ -2503,6 +2508,7 @@ function getCurrentChicagoTime() {
                                     ${socialsHtml}
                                 </div>
                             </div>
+                            ${frameHtml}
                         `;
 
                         const bgImg = card.querySelector('.admin-bg-img');

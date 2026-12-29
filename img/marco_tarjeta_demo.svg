@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="660" height="880" viewBox="0 0 660 880" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradiente metálico violeta cristalino para el borde principal -->
+    <linearGradient id="frameRim" x1="50" y1="50" x2="610" y2="830" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3e8ff" stop-opacity="0.95"/>
+      <stop offset="18%" stop-color="#c77dff" stop-opacity="0.9"/>
+      <stop offset="48%" stop-color="#9d4edd" stop-opacity="0.65"/>
+      <stop offset="78%" stop-color="#7b2cbf" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#e0aaff" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <!-- Gradiente interior sutil -->
+    <linearGradient id="innerLine" x1="58" y1="58" x2="602" y2="822" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#9d4edd" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e0aaff" stop-opacity="0.4"/>
+    </linearGradient>
+
+    <!-- Facetas de cristal para esquinas y cresta -->
+    <linearGradient id="crystalLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5ebff"/>
+      <stop offset="45%" stop-color="#c77dff"/>
+      <stop offset="100%" stop-color="#7b2cbf"/>
+    </linearGradient>
+
+    <linearGradient id="crystalMid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9d4edd"/>
+      <stop offset="100%" stop-color="#3c096c"/>
+    </linearGradient>
+
+    <linearGradient id="crystalDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5a189a"/>
+      <stop offset="100%" stop-color="#240046"/>
+    </linearGradient>
+
+    <!-- Resplandor suave exterior -->
+    <filter id="crystalGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Borde principal alineado exactamente a la guía (50, 50, 560x780, rx=28) -->
+  <rect x="49" y="49" width="562" height="782" rx="29" ry="29" stroke="url(#frameRim)" stroke-width="3.5"/>
+  <rect x="57" y="57" width="546" height="766" rx="22" ry="22" stroke="url(#innerLine)" stroke-width="1.2"/>
+
+  <!-- Ornamento superior central (cresta minimalista de cristal) -->
+  <g filter="url(#crystalGlow)">
+    <!-- Alas finas -->
+    <path d="M220 49 L298 49 L308 42 L245 42 Z" fill="url(#crystalMid)" fill-opacity="0.85"/>
+    <path d="M440 49 L362 49 L352 42 L415 42 Z" fill="url(#crystalMid)" fill-opacity="0.85"/>
+    <!-- Diamante central facetado -->
+    <polygon points="330,22 346,44 330,54 314,44" fill="url(#crystalLight)"/>
+    <polygon points="330,22 346,44 330,44" fill="#ffffff" fill-opacity="0.55"/>
+    <polygon points="330,54 346,44 330,44" fill="url(#crystalDark)" fill-opacity="0.7"/>
+    <polygon points="330,22 346,44 330,54 314,44" stroke="#f5ebff" stroke-width="1.1"/>
+  </g>
+
+  <!-- Esquina superior izquierda (cristal angular) -->
+  <g filter="url(#crystalGlow)">
+    <!-- Escuadra exterior -->
+    <path d="M42 138 L42 74 C42 54 54 42 74 42 L138 42" stroke="#e0aaff" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Fragmento de cristal en esquina -->
+    <polygon points="30,30 68,40 52,52 40,68" fill="url(#crystalLight)"/>
+    <polygon points="30,30 68,40 52,52" fill="#ffffff" fill-opacity="0.45"/>
+    <polygon points="30,30 52,52 40,68" fill="url(#crystalDark)" fill-opacity="0.75"/>
+    <polygon points="30,30 68,40 52,52 40,68" stroke="#f5ebff" stroke-width="1.1"/>
+    <!-- Micro fragmento satélite -->
+    <polygon points="78,30 96,35 84,42" fill="url(#crystalLight)" opacity="0.85"/>
+  </g>
+
+  <!-- Esquina superior derecha (espejo) -->
+  <g transform="translate(660,0) scale(-1,1)" filter="url(#crystalGlow)">
+    <path d="M42 138 L42 74 C42 54 54 42 74 42 L138 42" stroke="#e0aaff" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="30,30 68,40 52,52 40,68" fill="url(#crystalLight)"/>
+    <polygon points="30,30 68,40 52,52" fill="#ffffff" fill-opacity="0.45"/>
+    <polygon points="30,30 52,52 40,68" fill="url(#crystalDark)" fill-opacity="0.75"/>
+    <polygon points="30,30 68,40 52,52 40,68" stroke="#f5ebff" stroke-width="1.1"/>
+    <polygon points="78,30 96,35 84,42" fill="url(#crystalLight)" opacity="0.85"/>
+  </g>
+
+  <!-- Esquina inferior izquierda (espejo vertical) -->
+  <g transform="translate(0,880) scale(1,-1)" filter="url(#crystalGlow)">
+    <path d="M42 138 L42 74 C42 54 54 42 74 42 L138 42" stroke="#c77dff" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="32,32 66,42 52,52 42,66" fill="url(#crystalMid)"/>
+    <polygon points="32,32 66,42 52,52" fill="#e0aaff" fill-opacity="0.5"/>
+    <polygon points="32,32 52,52 42,66" fill="url(#crystalDark)" fill-opacity="0.8"/>
+    <polygon points="32,32 66,42 52,52 42,66" stroke="#e0aaff" stroke-width="1.1"/>
+  </g>
+
+  <!-- Esquina inferior derecha (espejo total) -->
+  <g transform="translate(660,880) scale(-1,-1)" filter="url(#crystalGlow)">
+    <path d="M42 138 L42 74 C42 54 54 42 74 42 L138 42" stroke="#c77dff" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="32,32 66,42 52,52 42,66" fill="url(#crystalMid)"/>
+    <polygon points="32,32 66,42 52,52" fill="#e0aaff" fill-opacity="0.5"/>
+    <polygon points="32,32 52,52 42,66" fill="url(#crystalDark)" fill-opacity="0.8"/>
+    <polygon points="32,32 66,42 52,52 42,66" stroke="#e0aaff" stroke-width="1.1"/>
+  </g>
+
+  <!-- Acentos geométricos laterales -->
+  <g opacity="0.88">
+    <polygon points="40,440 49,422 52,440 49,458" fill="url(#crystalLight)"/>
+    <polygon points="620,440 611,422 608,440 611,458" fill="url(#crystalLight)"/>
+  </g>
+
+  <!-- Base inferior sutil -->
+  <path d="M272 831 L330 839 L388 831" stroke="#c77dff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  <polygon points="330,828 338,836 330,844 322,836" fill="url(#crystalLight)" stroke="#f5ebff" stroke-width="0.9"/>
+</svg>

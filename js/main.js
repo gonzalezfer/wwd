@@ -2042,22 +2042,15 @@ function getCurrentChicagoTime() {
                         const titulo = getLocalizedString(evento.titulo) || '';
                         const desc = getLocalizedString(evento.descripcion) || '';
                         const fecha = formatEventDate(evento.fecha_inicio);
-                        const tipoLabel = getEventTypeLabel(evento.tipo);
-                        const recCount = countEventRecordings(evento);
-                        const recText = recCount === 1
-                            ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
-                            : `${recCount} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
+                        const tipoLabel = evento.tipo ? getEventTypeLabel(evento.tipo) : '';
+                        const chipLabel = [tipoLabel, fecha].filter(Boolean).join(' · ');
 
                         card.innerHTML = `
                             <div class="event-card-media">
                                 <img src="${evento.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
                             </div>
                             <div class="event-card-gradient"></div>
-                            <div class="event-card-top-chips">
-                                <span class="event-card-type-chip">${tipoLabel}</span>
-                                ${fecha ? `<span class="event-card-date-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></span>` : ''}
-                                ${recCount > 0 ? `<span class="event-card-rec-chip"><i class="ri-video-line"></i><span>${recText}</span></span>` : ''}
-                            </div>
+                            ${chipLabel ? `<div class="event-card-date-chip"><span>${chipLabel}</span></div>` : ''}
                             <div class="event-card-body">
                                 <h3 class="event-card-title">${titulo}</h3>
                                 <p class="event-card-desc">${desc}</p>
@@ -2162,9 +2155,17 @@ function getCurrentChicagoTime() {
                 const titulo = getLocalizedString(evento.titulo) || '';
                 const resumen = getLocalizedString(evento.descripcion) || '';
                 const descripcionCompleta = getLocalizedString(evento.descripcion_completa) || '';
+                const mainDescRaw = descripcionCompleta.trim() ? descripcionCompleta : resumen;
+                const mainDescHtml = mainDescRaw
+                    .split(/<br\s*[\/]?>|\n+/gi)
+                    .map(p => p.trim())
+                    .filter(Boolean)
+                    .map(p => `<p>${p}</p>`)
+                    .join('');
+
                 const tipoLabel = getEventTypeLabel(evento.tipo);
                 const fecha = formatEventDate(evento.fecha_inicio);
-                const modalidad = getLocalizedString(evento.modalidad) || '';
+                const kickerText = [tipoLabel, fecha].filter(Boolean).join(' · ');
                 const coverSrc = evento.imagen || '/img/networking_ad.png';
 
                 const sections = getEventVisibleSections(evento).filter(s => s.grabaciones.length > 0);
@@ -2184,7 +2185,7 @@ function getCurrentChicagoTime() {
                     const label = getLocalizedString(btn.texto || btn.label) || getUiText('joinEvent') || 'Ir al enlace';
                     const isPrimary = (btn.tipo || (idx === 0 ? 'primario' : 'secundario')) === 'primario';
                     const cls = isPrimary ? 'event-detail-btn-primary' : 'event-detail-btn-secondary';
-                    const iconClass = btn.icono || (btn.tab ? 'ri-arrow-right-line' : 'ri-external-link-line');
+                    const iconClass = btn.icono || '';
                     if (btn.tab) {
                         const safeTab = String(btn.tab).replace(/'/g, "\\'");
                         return `
@@ -2199,46 +2200,13 @@ function getCurrentChicagoTime() {
                         <a href="${href}" target="_blank" rel="noopener noreferrer" class="${cls}">
                             ${iconClass ? `<i class="${iconClass}"></i>` : ''}
                             <span>${label}</span>
+                            ${!iconClass ? '<i class="ri-external-link-line"></i>' : ''}
                         </a>
                     `;
                 }).join('');
 
-                // Metadatos compactos
-                const metaItems = [];
-                if (fecha) {
-                    metaItems.push(`<span class="event-meta-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></span>`);
-                }
-                if (modalidad) {
-                    metaItems.push(`<span class="event-meta-chip"><i class="ri-vidicon-line"></i><span>${modalidad}</span></span>`);
-                }
-                if (totalRecordings > 0) {
-                    const recLabel = totalRecordings === 1
-                        ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
-                        : `${totalRecordings} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
-                    metaItems.push(`<span class="event-meta-chip"><i class="ri-play-list-2-line"></i><span>${recLabel}</span></span>`);
-                }
-
-                // Descripción completa en párrafos
-                let proseHtml = '';
-                if (descripcionCompleta && descripcionCompleta.trim() && descripcionCompleta.trim() !== resumen.trim()) {
-                    const paragraphs = descripcionCompleta
-                        .split(/<br\s*[\/]?>|\n+/gi)
-                        .map(p => p.trim())
-                        .filter(Boolean);
-                    if (paragraphs.length > 0) {
-                        proseHtml = `
-                            <article class="event-detail-prose-block">
-                                <div class="event-detail-prose">
-                                    ${paragraphs.map(p => `<p>${p}</p>`).join('')}
-                                </div>
-                            </article>
-                        `;
-                    }
-                }
-
-                // Bloque de secciones y grabaciones
+                // Bloque de secciones y grabaciones (solo si hay grabaciones)
                 let recordingsBlockHtml = '';
-                const hasSectionsField = Array.isArray(evento.secciones) || Array.isArray(evento.grupos);
 
                 if (sections.length > 0 && totalRecordings > 0) {
                     const tabsHtml = sections.length > 1 ? `
@@ -2249,7 +2217,6 @@ function getCurrentChicagoTime() {
                             ${sections.map(sec => `
                                 <button type="button" class="event-section-tab" data-section-filter="${sec.key}" onclick="filterEventDetailSection('${sec.key}')">
                                     <span>${sec.titulo}</span>
-                                    <span class="event-section-tab-count">${sec.grabaciones.length}</span>
                                 </button>
                             `).join('')}
                         </div>
@@ -2257,22 +2224,15 @@ function getCurrentChicagoTime() {
 
                     const groupsHtml = sections.map(sec => {
                         if (!sec.grabaciones.length) return '';
-                        const secCountText = sec.grabaciones.length === 1
-                            ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
-                            : `${sec.grabaciones.length} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
 
                         const cardsHtml = sec.grabaciones.map(rec => {
                             const recTitle = getLocalizedString(rec.titulo || rec.nombre) || '';
-                            const recDesc = getLocalizedString(rec.descripcion) || '';
                             const recCover = rec.portada || rec.imagen || coverSrc;
                             const recDate = formatEventDate(rec.fecha);
                             const recDuration = rec.duracion ? String(rec.duracion) : '';
-                            const recSpeaker = getLocalizedString(rec.ponente || rec.host) || '';
                             const watchUrl = rec.enlace || rec.url || rec.link || '';
                             const downloadUrl = rec.enlace_descarga || rec.descarga || rec.downloadUrl || '';
                             const primaryHref = watchUrl || downloadUrl || '#';
-
-                            const subMeta = [recDate, recSpeaker].filter(Boolean).join(' · ');
 
                             return `
                                 <article class="event-recording-card">
@@ -2283,21 +2243,19 @@ function getCurrentChicagoTime() {
                                         ${recDuration ? `<span class="event-recording-duration">${recDuration}</span>` : ''}
                                     </a>
                                     <div class="event-recording-body">
-                                        ${subMeta ? `<div class="event-recording-meta">${subMeta}</div>` : ''}
                                         <h4 class="event-recording-title">
                                             <a href="${primaryHref}" target="_blank" rel="noopener noreferrer">${recTitle}</a>
                                         </h4>
-                                        ${recDesc ? `<p class="event-recording-desc">${recDesc}</p>` : ''}
+                                        ${recDate ? `<div class="event-recording-meta">${recDate}</div>` : ''}
                                         <div class="event-recording-actions">
                                             ${watchUrl ? `
-                                                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-btn-watch">
-                                                    <i class="ri-play-circle-line"></i>
+                                                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-link-watch">
                                                     <span>${getUiText('watchRecording') || 'Ver grabación'}</span>
-                                                    <i class="ri-external-link-line event-rec-ext-icon"></i>
+                                                    <i class="ri-arrow-right-up-line"></i>
                                                 </a>
                                             ` : ''}
                                             ${downloadUrl ? `
-                                                <a href="${downloadUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-btn-download">
+                                                <a href="${downloadUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-link-download">
                                                     <i class="ri-download-2-line"></i>
                                                     <span>${getUiText('downloadRecording') || 'Descargar'}</span>
                                                 </a>
@@ -2311,11 +2269,7 @@ function getCurrentChicagoTime() {
                         return `
                             <div class="event-recording-group" data-section-key="${sec.key}">
                                 <div class="event-recording-group-header">
-                                    <div>
-                                        <h3 class="event-recording-group-title">${sec.titulo}</h3>
-                                        ${sec.descripcion ? `<p class="event-recording-group-desc">${sec.descripcion}</p>` : ''}
-                                    </div>
-                                    <span class="event-recording-group-count">${secCountText}</span>
+                                    <h3 class="event-recording-group-title">${sec.titulo}</h3>
                                 </div>
                                 <div class="event-recordings-grid">
                                     ${cardsHtml}
@@ -2324,31 +2278,15 @@ function getCurrentChicagoTime() {
                         `;
                     }).join('');
 
-                    const summaryLabel = sections.length > 1
-                        ? `${sections.length} ${getUiText('eventSectionsUnit') || 'secciones'} · ${totalRecordings} ${totalRecordings === 1 ? (getUiText('eventRecordingSingle') || 'grabación') : (getUiText('eventRecordingsUnit') || 'grabaciones')}`
-                        : `${totalRecordings} ${totalRecordings === 1 ? (getUiText('eventRecordingSingle') || 'grabación') : (getUiText('eventRecordingsUnit') || 'grabaciones')}`;
-
                     recordingsBlockHtml = `
-                        <section class="event-recordings-block" aria-label="${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}">
+                        <section class="event-recordings-block" aria-label="${getUiText('eventRecordings') || 'Grabaciones'}">
                             <div class="event-recordings-header">
-                                <div>
-                                    <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}</h2>
-                                    <p class="event-recordings-summary">${summaryLabel}</p>
-                                </div>
+                                <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones'}</h2>
                                 ${tabsHtml}
                             </div>
                             <div class="event-recordings-groups-list">
                                 ${groupsHtml}
                             </div>
-                        </section>
-                    `;
-                } else if (hasSectionsField) {
-                    recordingsBlockHtml = `
-                        <section class="event-recordings-block event-recordings-empty-block">
-                            <div class="event-recordings-header">
-                                <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}</h2>
-                            </div>
-                            <p class="event-recordings-empty-note">${getUiText('noRecordingsYet') || 'Aún no hay grabaciones publicadas para este evento.'}</p>
                         </section>
                     `;
                 }
@@ -2364,10 +2302,9 @@ function getCurrentChicagoTime() {
 
                         <header class="event-detail-hero">
                             <div class="event-detail-hero-left">
-                                <span class="event-detail-type-kicker">${tipoLabel}</span>
+                                ${kickerText ? `<span class="event-detail-type-kicker">${kickerText}</span>` : ''}
                                 <h1 class="event-detail-hero-title">${titulo}</h1>
-                                ${resumen ? `<p class="event-detail-hero-desc">${resumen}</p>` : ''}
-                                ${metaItems.length > 0 ? `<div class="event-detail-meta-row">${metaItems.join('')}</div>` : ''}
+                                ${mainDescHtml ? `<div class="event-detail-hero-desc">${mainDescHtml}</div>` : ''}
                                 ${buttonsHtml ? `<div class="event-detail-actions">${buttonsHtml}</div>` : ''}
                             </div>
                             <div class="event-detail-hero-right">
@@ -2377,7 +2314,6 @@ function getCurrentChicagoTime() {
                             </div>
                         </header>
 
-                        ${proseHtml}
                         ${recordingsBlockHtml}
                     </div>
                 `;

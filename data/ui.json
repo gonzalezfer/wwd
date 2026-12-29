@@ -333,10 +333,10 @@
     "ja": "イベント一覧に戻る"
   },
   "eventRecordings": {
-    "es": "Grabaciones de videollamadas",
-    "en": "Video call recordings",
-    "pt": "Gravações das videochamadas",
-    "ja": "ビデオ通話の録画"
+    "es": "Grabaciones",
+    "en": "Recordings",
+    "pt": "Gravações",
+    "ja": "録画"
   },
   "watchRecording": {
     "es": "Ver grabación",

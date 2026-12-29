@@ -750,9 +750,137 @@ function getCurrentChicagoTime() {
             }
         }
 
+        function getTeamCarouselCards(container) {
+            return Array.from(container.querySelectorAll('.admin-card'));
+        }
+
+        function getClosestTeamCardIndex(container, cards) {
+            if (!cards.length) return 0;
+            if (container.clientWidth === 0) return 0;
+            const viewportCenter = container.scrollLeft + (container.clientWidth / 2);
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            cards.forEach((card, idx) => {
+                const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+                const dist = Math.abs(cardCenter - viewportCenter);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        }
+
+        function updateTeamSpotlight(container, forcedIndex) {
+            const cards = getTeamCarouselCards(container);
+            if (!cards.length) return;
+            const activeIdx = typeof forcedIndex === 'number'
+                ? Math.max(0, Math.min(cards.length - 1, forcedIndex))
+                : getClosestTeamCardIndex(container, cards);
+
+            container._activeIndex = activeIdx;
+            cards.forEach((card, idx) => {
+                const dist = Math.abs(idx - activeIdx);
+                card.classList.toggle('is-center', dist === 0);
+                card.classList.toggle('is-adjacent', dist === 1);
+                card.classList.toggle('is-far', dist >= 2);
+                if (dist !== 0 && card.classList.contains('is-expanded')) {
+                    card.classList.remove('is-expanded');
+                }
+            });
+
+            const section = container.closest('section');
+            if (section) {
+                const arrows = section.querySelectorAll('.section-carousel-nav .carousel-arrow');
+                if (arrows.length >= 2) {
+                    arrows[0].classList.toggle('is-disabled', activeIdx <= 0);
+                    arrows[0].disabled = activeIdx <= 0;
+                    arrows[1].classList.toggle('is-disabled', activeIdx >= cards.length - 1);
+                    arrows[1].disabled = activeIdx >= cards.length - 1;
+                }
+            }
+        }
+
+        function focusTeamCard(container, card, behavior = 'smooth') {
+            if (!container || !card) return;
+            const cards = getTeamCarouselCards(container);
+            const idx = cards.indexOf(card);
+            if (idx === -1) return;
+
+            container._targetIndex = idx;
+            clearTimeout(container._targetTimer);
+            container._targetTimer = setTimeout(() => {
+                container._targetIndex = null;
+            }, 480);
+
+            updateTeamSpotlight(container, idx);
+
+            if (container.clientWidth > 0) {
+                const targetLeft = card.offsetLeft - ((container.clientWidth - card.offsetWidth) / 2);
+                container.scrollTo({
+                    left: Math.max(0, targetLeft),
+                    behavior
+                });
+            }
+        }
+
+        function stepTeamCarousel(container, directionMultiplier) {
+            const cards = getTeamCarouselCards(container);
+            if (!cards.length) return;
+            const baseIdx = typeof container._targetIndex === 'number'
+                ? container._targetIndex
+                : getClosestTeamCardIndex(container, cards);
+            const nextIdx = Math.max(0, Math.min(cards.length - 1, baseIdx + directionMultiplier));
+            focusTeamCard(container, cards[nextIdx], 'smooth');
+        }
+
+        function initTeamSpotlightCarousel(container) {
+            if (!container) return;
+            const cards = getTeamCarouselCards(container);
+            if (!cards.length) return;
+
+            updateTeamSpotlight(container, 0);
+
+            if (!container._spotlightBound) {
+                container._spotlightBound = true;
+                let scrollRaf = null;
+                container.addEventListener('scroll', () => {
+                    if (scrollRaf) return;
+                    scrollRaf = requestAnimationFrame(() => {
+                        scrollRaf = null;
+                        updateTeamSpotlight(container);
+                    });
+                }, { passive: true });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    let lastWidth = container.clientWidth;
+                    const ro = new ResizeObserver(() => {
+                        const w = container.clientWidth;
+                        if (w > 0 && w !== lastWidth) {
+                            lastWidth = w;
+                            const currentCards = getTeamCarouselCards(container);
+                            const idx = typeof container._activeIndex === 'number' ? container._activeIndex : 0;
+                            if (currentCards[idx]) {
+                                focusTeamCard(container, currentCards[idx], 'auto');
+                            }
+                        }
+                    });
+                    ro.observe(container);
+                }
+            }
+
+            if (container.clientWidth > 0) {
+                focusTeamCard(container, cards[0], 'auto');
+            }
+        }
+
         function scrollCarousel(containerId, directionMultiplier) {
             const container = document.getElementById(containerId);
             if (container) {
+                if (containerId === 'admins-grid' || containerId === 'colaboradores-grid') {
+                    stepTeamCarousel(container, directionMultiplier);
+                    return;
+                }
                 const firstCard = container.querySelector('.yt-column-card, .card');
                 const scrollAmount = firstCard ? (firstCard.offsetWidth + 20) : 340;
                 container.scrollBy({ left: scrollAmount * directionMultiplier, behavior: 'smooth' });
@@ -1889,6 +2017,11 @@ function getCurrentChicagoTime() {
 
             function attachMemberCardEvents(card) {
                 const toggleCard = () => {
+                    const carousel = card.closest('#admins-grid, #colaboradores-grid');
+                    if (carousel && !card.classList.contains('is-center')) {
+                        focusTeamCard(carousel, card, 'smooth');
+                        return;
+                    }
                     const isExpanded = card.classList.contains('is-expanded');
                     if (isExpanded) {
                         card.classList.remove('is-expanded');
@@ -2471,6 +2604,7 @@ function getCurrentChicagoTime() {
 
                         grid.appendChild(card);
                     });
+                    initTeamSpotlightCarousel(grid);
                 } else {
                     grid.innerHTML = `<p class="loading">${getUiText('noAdmins')}</p>`;
                 }
@@ -2518,6 +2652,7 @@ function getCurrentChicagoTime() {
 
                         grid.appendChild(card);
                     });
+                    initTeamSpotlightCarousel(grid);
                 } else {
                     grid.innerHTML = `<p class="loading">${getUiText('noColaboradores')}</p>`;
                 }

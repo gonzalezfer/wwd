@@ -4431,11 +4431,87 @@
 
         }
 
-        /* Soporte para marco SVG externo basado en plantilla_marco_tarjeta.svg (660x880 sobre 560x780) */
+        /* Carrusel Spotlight centrado para tarjetas de equipo con marcos (660x880 sobre 560x780) */
         #admins-grid,
         #colaboradores-grid {
-            padding: 28px 26px 32px;
-            gap: 34px;
+            --team-card-w: 280px;
+            display: flex;
+            align-items: center;
+            gap: clamp(56px, 7vw, 88px);
+            padding: 38px calc(50% - (var(--team-card-w) / 2)) 42px;
+            margin: 0;
+            overflow-x: auto;
+            overflow-y: visible;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+        }
+
+        #admins-grid .admin-card,
+        #colaboradores-grid .admin-card {
+            flex: 0 0 var(--team-card-w);
+            width: var(--team-card-w);
+            min-width: var(--team-card-w);
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            transform-origin: center center;
+            transform: scale(0.82);
+            opacity: 0.34;
+            filter: blur(4px) brightness(0.58) saturate(0.75);
+            z-index: 2;
+            will-change: transform, opacity, filter;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, filter 0.35s ease, border-color 0.25s ease;
+        }
+
+        #admins-grid .admin-card.is-far,
+        #colaboradores-grid .admin-card.is-far {
+            transform: scale(0.74) !important;
+            opacity: 0.14;
+            filter: blur(7px) brightness(0.42) saturate(0.6);
+            z-index: 1;
+        }
+
+        #admins-grid .admin-card.is-adjacent:hover,
+        #colaboradores-grid .admin-card.is-adjacent:hover {
+            transform: scale(0.86) !important;
+            opacity: 0.56;
+            filter: blur(2px) brightness(0.76) saturate(0.85);
+        }
+
+        #admins-grid .admin-card.is-center,
+        #colaboradores-grid .admin-card.is-center,
+        #admins-grid .admin-card.is-center:hover,
+        #colaboradores-grid .admin-card.is-center:hover {
+            transform: scale(1) !important;
+            opacity: 1;
+            filter: none;
+            z-index: 4;
+        }
+
+        .carousel-arrow.is-disabled {
+            opacity: 0.32;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            #admins-grid,
+            #colaboradores-grid {
+                --team-card-w: min(252px, 68vw);
+                gap: 44px;
+                padding: 34px calc(50% - (var(--team-card-w) / 2)) 38px;
+                -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+            }
+
+            #admins-grid .admin-card,
+            #colaboradores-grid .admin-card {
+                flex: 0 0 var(--team-card-w);
+                width: var(--team-card-w);
+                min-width: var(--team-card-w);
+            }
         }
 
         .admin-card.has-frame {

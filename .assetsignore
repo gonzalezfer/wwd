@@ -1,0 +1,10 @@
+.git/
+.git
+.github/
+.gitignore
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+README.md
+server.py
+.DS_Store

@@ -1,36 +1,108 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false para que no se muestre en la web ni se cuente como evento activo.",
+    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'tipo' acepta 'evento', 'curso', 'taller', 'charla' o un objeto localizado. 'secciones' agrupa grabaciones.",
     "visible": false,
+    "id": "example-event",
+    "tipo": "curso",
+    "modalidad": {
+      "ja": "オンライン・ビデオ通話",
+      "en": "Live · Video call",
+      "es": "En vivo · Videollamada"
+    },
     "titulo": {
-      "ja": "イベント名の例 (テンプレート)",
-      "en": "Example Event Title (Template)",
-      "es": "Nombre del Evento de Ejemplo (Plantilla)"
+      "ja": "イベント・コース名の例 (テンプレート)",
+      "en": "Example Event or Course Title (Template)",
+      "es": "Nombre del Evento o Curso (Plantilla)"
     },
     "descripcion": {
-      "ja": "イベントの詳細な説明、登壇者、取り扱うトピックについての解説。",
-      "en": "Detailed description of the event, topics covered, and scheduled activities.",
-      "es": "Descripción detallada del evento, ponentes y actividades planeadas."
+      "ja": "イベントカードに表示される短い概要。",
+      "en": "Short summary shown on the event card.",
+      "es": "Resumen breve que aparece en la tarjeta."
+    },
+    "descripcion_completa": {
+      "ja": "イベントやコースの詳細説明。段落は <br> で区切れます。",
+      "en": "Full description of the event or course. Use <br> for paragraphs.",
+      "es": "Descripción completa del evento o curso. Usa <br> para separar párrafos."
     },
     "fecha_inicio": "2026-12-31T18:00:00",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
-    "link": "https://chat.whatsapp.com/ejemplo-evento"
+    "link": "https://chat.whatsapp.com/ejemplo-evento",
+    "botones": [
+      {
+        "texto": {
+          "ja": "グループに参加",
+          "en": "Join group",
+          "es": "Unirse al grupo"
+        },
+        "url": "https://chat.whatsapp.com/ejemplo-evento",
+        "tipo": "primario",
+        "icono": "ri-whatsapp-line"
+      }
+    ],
+    "secciones": [
+      {
+        "titulo": {
+          "ja": "1月",
+          "en": "January",
+          "es": "Enero"
+        },
+        "grabaciones": [
+          {
+            "titulo": {
+              "ja": "セッション #1",
+              "en": "Session #1",
+              "es": "Sesión #1"
+            },
+            "portada": "/img/networking_ad.png",
+            "fecha": "2027-01-10",
+            "duracion": "55 min",
+            "enlace": "https://drive.google.com/",
+            "enlace_descarga": "https://drive.google.com/"
+          }
+        ]
+      }
+    ]
   },
   {
+    "id": "3-aniversario",
+    "tipo": "evento",
+    "modalidad": {
+      "ja": "オンライン特別イベント",
+      "en": "Special online event",
+      "es": "Evento especial en línea"
+    },
     "titulo": {
       "ja": "コミュニティ第3回記念アニバーサリー",
       "en": "3rd Community Anniversary",
       "es": "3° Aniversario"
     },
     "descripcion": {
-      "ja": "コミュニティ3周年を記念する特別イベント！ライトニングトーク、交流アクティビティ、プレゼント企画など、すべての開発者を歓迎します。",
-      "en": "Celebrating 3 years of community! Join this special event filled with tech talks, fun activities, prizes, and surprises for all developers.",
-      "es": "¡Celebramos 3 años de comunidad! Únete a este evento especial lleno de charlas, dinámicas, premios y sorpresas para todos los desarrolladores."
+      "ja": "コミュニティ3周年を記念する特別イベント！ライトニングトークや交流アクティビティを開催します。",
+      "en": "Celebrating 3 years of community! Join this special event with tech talks and open developer activities.",
+      "es": "¡Celebramos 3 años de comunidad! Únete a este evento especial con charlas y actividades para desarrolladores."
+    },
+    "descripcion_completa": {
+      "ja": "コミュニティ3周年を記念する特別イベントです。ライトニングトーク、メンバープロジェクトの紹介、交流セッションをオンラインで開催します。",
+      "en": "Celebrating 3 years of World Wide Dev's bringing developers together.<br>Join our anniversary online stream with community talks, member project highlights, and live sessions.",
+      "es": "World Wide Dev's cumple 3 años reuniendo a desarrolladores y estudiantes.<br>Durante la transmisión del aniversario compartiremos charlas de la comunidad y proyectos destacados."
     },
     "fecha_inicio": "2027-01-03T06:00:00",
     "imagen": "/img/3_aniversario_ad.png",
     "color": "#033246",
-    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+    "botones": [
+      {
+        "texto": {
+          "ja": "イベントグループに参加",
+          "en": "Join event group",
+          "es": "Unirse al grupo del evento"
+        },
+        "url": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+        "tipo": "primario",
+        "icono": "ri-whatsapp-line"
+      }
+    ],
+    "secciones": []
   }
 ]

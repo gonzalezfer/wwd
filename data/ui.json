@@ -325,5 +325,125 @@
     "en": "Creator / Team",
     "pt": "Criador / Equipe",
     "ja": "作成者 / チーム"
+  },
+  "backToEvents": {
+    "es": "Volver a Eventos",
+    "en": "Back to Events",
+    "pt": "Voltar aos Eventos",
+    "ja": "イベント一覧に戻る"
+  },
+  "eventRecordings": {
+    "es": "Grabaciones de videollamadas",
+    "en": "Video call recordings",
+    "pt": "Gravações das videochamadas",
+    "ja": "ビデオ通話の録画"
+  },
+  "watchRecording": {
+    "es": "Ver grabación",
+    "en": "Watch recording",
+    "pt": "Assistir gravação",
+    "ja": "録画を見る"
+  },
+  "downloadRecording": {
+    "es": "Descargar",
+    "en": "Download",
+    "pt": "Baixar",
+    "ja": "ダウンロード"
+  },
+  "allSections": {
+    "es": "Todas",
+    "en": "All",
+    "pt": "Todas",
+    "ja": "すべて"
+  },
+  "allEventTypes": {
+    "es": "Todos",
+    "en": "All",
+    "pt": "Todos",
+    "ja": "すべて"
+  },
+  "eventTypeEvent": {
+    "es": "Evento",
+    "en": "Event",
+    "pt": "Evento",
+    "ja": "イベント"
+  },
+  "eventTypeCourse": {
+    "es": "Curso",
+    "en": "Course",
+    "pt": "Curso",
+    "ja": "コース"
+  },
+  "eventTypeWorkshop": {
+    "es": "Taller",
+    "en": "Workshop",
+    "pt": "Workshop",
+    "ja": "ワークショップ"
+  },
+  "eventTypeTalk": {
+    "es": "Charla",
+    "en": "Talk",
+    "pt": "Palestra",
+    "ja": "トーク"
+  },
+  "eventRecordingsUnit": {
+    "es": "grabaciones",
+    "en": "recordings",
+    "pt": "gravações",
+    "ja": "件の録画"
+  },
+  "eventRecordingSingle": {
+    "es": "grabación",
+    "en": "recording",
+    "pt": "gravação",
+    "ja": "件の録画"
+  },
+  "eventSectionsUnit": {
+    "es": "secciones",
+    "en": "sections",
+    "pt": "seções",
+    "ja": "セクション"
+  },
+  "eventDateLabel": {
+    "es": "Fecha",
+    "en": "Date",
+    "pt": "Data",
+    "ja": "日時"
+  },
+  "eventTypeLabel": {
+    "es": "Tipo",
+    "en": "Type",
+    "pt": "Tipo",
+    "ja": "種別"
+  },
+  "eventModalityLabel": {
+    "es": "Modalidad",
+    "en": "Format",
+    "pt": "Modalidade",
+    "ja": "形式"
+  },
+  "eventNotFoundTitle": {
+    "es": "Evento no encontrado",
+    "en": "Event not found",
+    "pt": "Evento não encontrado",
+    "ja": "イベントが見つかりません"
+  },
+  "eventNotFoundDesc": {
+    "es": "El evento o curso que buscas no existe o ya no está disponible.",
+    "en": "The event or course you're looking for doesn't exist or is no longer available.",
+    "pt": "O evento ou curso que você procura não existe ou não está mais disponível.",
+    "ja": "お探しのイベントまたはコースは存在しないか、公開が終了しています。"
+  },
+  "joinEvent": {
+    "es": "Unirse al evento",
+    "en": "Join event",
+    "pt": "Participar do evento",
+    "ja": "イベントに参加"
+  },
+  "noRecordingsYet": {
+    "es": "Aún no hay grabaciones publicadas para este evento.",
+    "en": "No recordings published for this event yet.",
+    "pt": "Ainda não há gravações publicadas para este evento.",
+    "ja": "このイベントの録画はまだ公開されていません。"
   }
 }

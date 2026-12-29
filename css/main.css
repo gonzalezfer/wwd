@@ -4946,56 +4946,597 @@
 
 
 
-        /* Date chip — positioned at the top of the card */
-
-        .event-card-date-chip {
-
-            position: absolute;
-
-            top: 14px;
-
-            left: 14px;
-
-            z-index: 3;
-
-            display: inline-flex;
-
+        /* Event category filters (shown when multiple types like Evento / Curso exist) */
+        .events-type-filters {
+            display: flex;
+            flex-wrap: wrap;
             align-items: center;
-
-            gap: 6px;
-
-            background: rgba(0, 0, 0, 0.5);
-
-            backdrop-filter: blur(10px);
-
-            -webkit-backdrop-filter: blur(10px);
-
-            border: 1px solid rgba(255, 255, 255, 0.12);
-
-            padding: 6px 12px;
-
-            border-radius: 8px;
-
-            font-size: 0.72rem;
-
-            font-weight: 700;
-
-            text-transform: uppercase;
-
-            letter-spacing: 0.04em;
-
-            color: #FFFFFF;
-
+            gap: 8px;
+            margin: -8px 0 22px;
         }
 
+        .events-filter-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #A1A1AA;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
 
+        .events-filter-pill:hover {
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08);
+        }
 
-        .event-card-date-chip i {
+        .events-filter-pill.active {
+            background: #FFFFFF;
+            color: #000000;
+            border-color: #FFFFFF;
+            font-weight: 600;
+        }
 
-            font-size: 0.7rem;
+        /* Top chips row inside event cards (type + date + recordings count) */
+        .event-card-top-chips {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            z-index: 3;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
 
+        .event-card-type-chip,
+        .event-card-date-chip,
+        .event-card-rec-chip {
+            position: static;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: #FFFFFF;
+        }
+
+        .event-card-type-chip {
+            background: rgba(255, 255, 255, 0.92);
+            color: #000000;
+            border-color: transparent;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .event-card-date-chip i,
+        .event-card-rec-chip i {
+            font-size: 0.78rem;
+            opacity: 0.8;
+        }
+
+        /* ==============================================================
+           EVENT / COURSE DETAIL VIEW & GROUPED RECORDINGS
+           ============================================================== */
+        .event-detail-section {
+            padding-top: 12px;
+        }
+
+        .event-detail-wrapper {
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        .event-detail-topbar {
+            margin-bottom: 24px;
+        }
+
+        .event-detail-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+            align-items: center;
+            gap: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .event-detail-hero-left {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .event-detail-type-kicker {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #A1A1AA;
+            margin-bottom: 14px;
+        }
+
+        .event-detail-hero-title {
+            font-size: clamp(2rem, 3.6vw, 3.2rem);
+            font-weight: 500;
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            color: #FFFFFF;
+            margin: 0 0 18px;
+        }
+
+        .event-detail-hero-desc {
+            font-size: 1.04rem;
+            line-height: 1.62;
+            color: #B4B4BD;
+            margin: 0 0 22px;
+            max-width: 60ch;
+        }
+
+        .event-detail-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .event-meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.82rem;
+            color: #D4D4D8;
+        }
+
+        .event-meta-chip i {
+            font-size: 0.9rem;
+            color: #A1A1AA;
+        }
+
+        .event-detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .event-detail-btn-primary,
+        .event-detail-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+        }
+
+        .event-detail-btn-primary {
+            background: #FFFFFF;
+            color: #000000;
+            border: 1px solid #FFFFFF;
+        }
+
+        .event-detail-btn-primary:hover {
+            background: #E4E4E7;
+            border-color: #E4E4E7;
+            color: #000000;
+        }
+
+        .event-detail-btn-secondary {
+            background: transparent;
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .event-detail-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.42);
+            color: #FFFFFF;
+        }
+
+        .event-detail-hero-right {
+            min-width: 0;
+        }
+
+        .event-detail-cover {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0B0B0D;
+        }
+
+        .event-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .event-detail-prose-block {
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .event-detail-prose {
+            max-width: 78ch;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .event-detail-prose p {
+            margin: 0;
+            font-size: 1.02rem;
+            line-height: 1.72;
+            color: #D4D4D8;
+        }
+
+        /* Grouped Video Call Recordings */
+        .event-recordings-block {
+            padding-top: 44px;
+        }
+
+        .event-recordings-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .event-recordings-heading {
+            font-size: clamp(1.5rem, 2.4vw, 2rem);
+            font-weight: 500;
+            letter-spacing: -0.025em;
+            color: #FFFFFF;
+            margin: 0 0 6px;
+        }
+
+        .event-recordings-summary {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #8E8E98;
+        }
+
+        .event-sections-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .event-section-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #A1A1AA;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .event-section-tab:hover {
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .event-section-tab.active {
+            background: #FFFFFF;
+            color: #000000;
+            border-color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        .event-section-tab-count {
+            font-size: 0.74rem;
             opacity: 0.7;
+        }
 
+        .event-recordings-groups-list {
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+        }
+
+        .event-recording-group-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 14px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .event-recording-group-title {
+            font-size: 1.28rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+            margin: 0;
+        }
+
+        .event-recording-group-desc {
+            font-size: 0.9rem;
+            color: #9A9AA6;
+            margin: 6px 0 0;
+            line-height: 1.5;
+        }
+
+        .event-recording-group-count {
+            font-size: 0.8rem;
+            color: #8E8E98;
+            white-space: nowrap;
+        }
+
+        .event-recordings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+        }
+
+        .event-recording-card {
+            display: flex;
+            flex-direction: column;
+            background: #0A0A0C;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .event-recording-card:hover {
+            border-color: rgba(255, 255, 255, 0.24);
+            background: #101014;
+        }
+
+        .event-recording-thumb {
+            position: relative;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #141418;
+        }
+
+        .event-recording-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .event-recording-card:hover .event-recording-thumb img {
+            transform: scale(1.03);
+        }
+
+        .event-recording-thumb-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.05) 100%);
+        }
+
+        .event-recording-play-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .event-recording-card:hover .event-recording-play-badge {
+            background: #FFFFFF;
+            color: #000000;
+            transform: translate(-50%, -50%) scale(1.06);
+        }
+
+        .event-recording-duration {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .event-recording-body {
+            padding: 18px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .event-recording-meta {
+            font-size: 0.78rem;
+            color: #8E8E98;
+            margin-bottom: 6px;
+        }
+
+        .event-recording-title {
+            margin: 0 0 8px;
+            font-size: 1.02rem;
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: -0.015em;
+        }
+
+        .event-recording-title a {
+            color: #FFFFFF;
+            text-decoration: none;
+        }
+
+        .event-recording-title a:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .event-recording-desc {
+            margin: 0 0 16px;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            color: #A1A1AA;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-recording-actions {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .event-recording-btn-watch,
+        .event-recording-btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .event-recording-btn-watch {
+            background: rgba(255, 255, 255, 0.94);
+            color: #000000;
+            border: 1px solid transparent;
+        }
+
+        .event-recording-btn-watch:hover {
+            background: #FFFFFF;
+            color: #000000;
+        }
+
+        .event-rec-ext-icon {
+            font-size: 0.78rem;
+            opacity: 0.7;
+        }
+
+        .event-recording-btn-download {
+            background: transparent;
+            color: #D4D4D8;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .event-recording-btn-download:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.32);
+            color: #FFFFFF;
+        }
+
+        .event-recordings-empty-note {
+            margin: 0;
+            padding: 24px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+            color: #8E8E98;
+            font-size: 0.94rem;
+        }
+
+        .event-detail-empty {
+            text-align: center;
+            padding: 56px 20px;
+        }
+
+        .event-detail-empty h3 {
+            font-size: 1.4rem;
+            color: #FFFFFF;
+            margin: 0 0 10px;
+        }
+
+        .event-detail-empty p {
+            color: #A1A1AA;
+            margin: 0 0 24px;
+        }
+
+        @media (max-width: 900px) {
+            .event-detail-hero {
+                grid-template-columns: 1fr;
+                gap: 28px;
+                padding-bottom: 36px;
+            }
+
+            .event-detail-hero-right {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .event-detail-actions {
+                width: 100%;
+            }
+
+            .event-detail-btn-primary,
+            .event-detail-btn-secondary {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .event-recordings-header {
+                align-items: flex-start;
+            }
+
+            .event-recordings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .event-recording-group-header {
+                flex-direction: column;
+                gap: 4px;
+            }
         }
 
 

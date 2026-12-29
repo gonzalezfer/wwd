@@ -1,52 +1,275 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false para que no se muestre en la web ni se cuente como evento activo.",
+    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'tipo' acepta 'evento', 'curso', 'taller', 'charla' o un objeto localizado. 'secciones' agrupa grabaciones (ej. por mes o módulo).",
     "visible": false,
+    "id": "evento-ejemplo",
+    "tipo": "curso",
+    "modalidad": {
+      "es": "En vivo · Videollamada",
+      "en": "Live · Video call",
+      "pt": "Ao vivo · Videochamada"
+    },
     "titulo": {
-      "es": "Nombre del Evento de Ejemplo (Plantilla)",
-      "en": "Example Event Title (Template)",
-      "pt": "Título do Evento de Exemplo (Modelo)"
+      "es": "Nombre del Evento o Curso (Plantilla)",
+      "en": "Example Event or Course Title (Template)",
+      "pt": "Título do Evento ou Curso de Exemplo (Modelo)"
     },
     "descripcion": {
-      "es": "Descripción detallada del evento, qué se aprenderá o qué actividades se realizarán.",
-      "en": "Detailed description of the event, what will be learned or activities included.",
-      "pt": "Descrição detalhada do evento, o que será abordado ou atividades realizadas."
+      "es": "Resumen breve que aparece en la tarjeta de la lista de eventos.",
+      "en": "Short summary shown on the events list card.",
+      "pt": "Resumo curto exibido no card da lista de eventos."
+    },
+    "descripcion_completa": {
+      "es": "Descripción completa del evento o curso.<br>Puedes separar párrafos usando <br> para explicar el formato, los requisitos y qué incluye cada sesión.",
+      "en": "Full description of the event or course.<br>Use <br> to separate paragraphs explaining the format, prerequisites, and session contents.",
+      "pt": "Descrição completa do evento ou curso.<br>Use <br> para separar parágrafos explicando o formato, pré-requisitos e conteúdo das sessões."
     },
     "fecha_inicio": "2026-12-31T18:00:00",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
-    "link": "https://chat.whatsapp.com/ejemplo-evento"
+    "link": "https://chat.whatsapp.com/ejemplo-evento",
+    "botones": [
+      {
+        "texto": {
+          "es": "Unirse al grupo",
+          "en": "Join group",
+          "pt": "Entrar no grupo"
+        },
+        "url": "https://chat.whatsapp.com/ejemplo-evento",
+        "tipo": "primario",
+        "icono": "ri-whatsapp-line"
+      },
+      {
+        "texto": {
+          "es": "Materiales en Drive",
+          "en": "Drive resources",
+          "pt": "Materiais no Drive"
+        },
+        "url": "https://drive.google.com/",
+        "tipo": "secundario",
+        "icono": "ri-folder-open-line"
+      }
+    ],
+    "secciones": [
+      {
+        "titulo": {
+          "es": "Enero",
+          "en": "January",
+          "pt": "Janeiro"
+        },
+        "descripcion": {
+          "es": "Grabaciones de las videollamadas realizadas durante enero.",
+          "en": "Recordings of video calls held during January.",
+          "pt": "Gravações das videochamadas realizadas em janeiro."
+        },
+        "grabaciones": [
+          {
+            "titulo": {
+              "es": "Sesión 01 — Introducción y presentación",
+              "en": "Session 01 — Introduction & overview",
+              "pt": "Sessão 01 — Introdução e apresentação"
+            },
+            "descripcion": {
+              "es": "Repaso inicial, dinámica del grupo y preguntas abiertas.",
+              "en": "Initial overview, group dynamics, and open Q&A.",
+              "pt": "Visão geral inicial, dinâmica do grupo e perguntas abertas."
+            },
+            "portada": "/img/networking_ad.png",
+            "fecha": "2027-01-10",
+            "duracion": "55 min",
+            "ponente": "Comunidad WWD",
+            "enlace": "https://drive.google.com/",
+            "enlace_descarga": "https://drive.google.com/"
+          }
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Febrero",
+          "en": "February",
+          "pt": "Fevereiro"
+        },
+        "descripcion": {
+          "es": "Sesiones prácticas y revisión de avances.",
+          "en": "Hands-on sessions and progress reviews.",
+          "pt": "Sessões práticas e revisão de avanços."
+        },
+        "grabaciones": [
+          {
+            "titulo": {
+              "es": "Sesión 02 — Demo y feedback técnico",
+              "en": "Session 02 — Demo & technical feedback",
+              "pt": "Sessão 02 — Demo e feedback técnico"
+            },
+            "descripcion": {
+              "es": "Presentación de prototipos y observaciones de arquitectura.",
+              "en": "Prototype walkthroughs and architecture notes.",
+              "pt": "Apresentação de protótipos e observações de arquitetura."
+            },
+            "portada": "/img/desarrolladores_latam.jpg",
+            "fecha": "2027-02-07",
+            "duracion": "1 h 10 min",
+            "ponente": "Comunidad WWD",
+            "enlace": "https://drive.google.com/"
+          }
+        ]
+      }
+    ]
   },
   {
+    "id": "networking",
+    "tipo": "evento",
+    "modalidad": {
+      "es": "Videollamada en vivo · Comunidad LATAM",
+      "en": "Live video call · LATAM Community",
+      "pt": "Videochamada ao vivo · Comunidade LATAM"
+    },
     "titulo": {
-      "es": "Networking Sesión #2",
-      "en": "Networking Session #2",
-      "pt": "Sessão de Networking #2"
+      "es": "Networking",
+      "en": "Networking",
+      "pt": "Networking"
     },
     "descripcion": {
-      "es": "Presenta tu proyecto ante la comunidad, practica tu pitch y recibe feedback constructivo de desarrolladores experimentados de Latinoamérica.",
-      "en": "Present your project to the community, practice your pitch, and get constructive feedback from experienced LATAM developers.",
-      "pt": "Apresente seu projeto para a comunidade, pratique seu pitch e receba feedback construtivo de desenvolvedores experientes da América Latina."
+      "es": "Presenta tu proyecto ante la comunidad, practica tu pitch y recibe feedback constructivo de otros desarrolladores de Latinoamérica.",
+      "en": "Present your project to the community, practice your pitch, and get constructive feedback from fellow LATAM developers.",
+      "pt": "Apresente seu projeto para a comunidade, pratique seu pitch e receba feedback construtivo de outros desenvolvedores da América Latina."
+    },
+    "descripcion_completa": {
+      "es": "Las sesiones de Networking son videollamadas abiertas donde miembros de World Wide Dev's muestran lo que están construyendo, comparten su pantalla y reciben observaciones directas sobre código, arquitectura e interfaz.<br>Cada participante cuenta con unos minutos de demostración seguidos de un bloque breve de preguntas y sugerencias. Aquí reunimos las grabaciones organizadas por mes para que puedas revisarlas o descargarlas cuando quieras.",
+      "en": "Networking sessions are open video calls where World Wide Dev's members showcase what they are building, share their screen, and receive direct observations on code, architecture, and UI.<br>Each participant gets a few minutes to demo followed by a short Q&A and feedback block. Here we gather the recordings organized by month so you can watch or download them anytime.",
+      "pt": "As sessões de Networking são videochamadas abertas onde membros da World Wide Dev's mostram o que estão construindo, compartilham a tela e recebem observações diretas sobre código, arquitetura e interface.<br>Cada participante tem alguns minutos de demonstração seguidos por um bloco curto de perguntas e sugestões. Aqui reunimos as gravações organizadas por mês para você assistir ou baixar quando quiser."
     },
     "fecha_inicio": "2026-09-13T18:00:00",
     "imagen": "/img/networking_ad.png",
     "color": "#010023",
-    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+    "botones": [
+      {
+        "texto": {
+          "es": "Unirse al grupo de WhatsApp",
+          "en": "Join WhatsApp group",
+          "pt": "Entrar no grupo do WhatsApp"
+        },
+        "url": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+        "tipo": "primario",
+        "icono": "ri-whatsapp-line"
+      },
+      {
+        "texto": {
+          "es": "Inscribir un proyecto",
+          "en": "Submit a project",
+          "pt": "Inscrever um projeto"
+        },
+        "tab": "networking",
+        "tipo": "secundario",
+        "icono": "ri-send-plane-line"
+      }
+    ],
+    "secciones": [
+      {
+        "titulo": {
+          "es": "Enero",
+          "en": "January",
+          "pt": "Janeiro"
+        },
+        "descripcion": {
+          "es": "Primeras sesiones del año con demos de proyectos web, bots y herramientas de la comunidad.",
+          "en": "First sessions of the year featuring web project demos, bots, and community tools.",
+          "pt": "Primeiras sessões do ano com demos de projetos web, bots e ferramentas da comunidade."
+        },
+        "grabaciones": [
+          {
+            "titulo": {
+              "es": "Networking Sesión #1 — Demos de proyectos web",
+              "en": "Networking Session #1 — Web project demos",
+              "pt": "Networking Sessão #1 — Demos de projetos web"
+            },
+            "descripcion": {
+              "es": "Presentación de repositorios personales, revisión de portafolios y feedback en vivo.",
+              "en": "Personal repository walkthroughs, portfolio reviews, and live feedback.",
+              "pt": "Apresentação de repositórios pessoais, revisão de portfólios e feedback ao vivo."
+            },
+            "portada": "/img/networking_ad.png",
+            "fecha": "2027-01-12",
+            "duracion": "58 min",
+            "ponente": "World Wide Dev's",
+            "enlace": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+            "enlace_descarga": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+          }
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Febrero",
+          "en": "February",
+          "pt": "Fevereiro"
+        },
+        "descripcion": {
+          "es": "Revisión de avances técnicos, arquitectura backend y prototipos de interfaz.",
+          "en": "Technical progress reviews, backend architecture, and UI prototypes.",
+          "pt": "Revisão de avanços técnicos, arquitetura backend e protótipos de interface."
+        },
+        "grabaciones": [
+          {
+            "titulo": {
+              "es": "Networking Sesión #2 — Arquitectura y feedback técnico",
+              "en": "Networking Session #2 — Architecture & technical feedback",
+              "pt": "Networking Sessão #2 — Arquitetura e feedback técnico"
+            },
+            "descripcion": {
+              "es": "Exposición de proyectos en desarrollo y discusión abierta sobre buenas prácticas.",
+              "en": "Work-in-progress project showcases and open discussion on best practices.",
+              "pt": "Exposição de projetos em desenvolvimento e discussão aberta sobre boas práticas."
+            },
+            "portada": "/img/desarrolladores_latam.jpg",
+            "fecha": "2027-02-09",
+            "duracion": "1 h 05 min",
+            "ponente": "World Wide Dev's",
+            "enlace": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+          }
+        ]
+      }
+    ]
   },
   {
+    "id": "3-aniversario",
+    "tipo": "evento",
+    "modalidad": {
+      "es": "Evento especial en línea",
+      "en": "Special online event",
+      "pt": "Evento especial online"
+    },
     "titulo": {
       "es": "3° Aniversario",
       "en": "3rd Anniversary",
       "pt": "3º Aniversário"
     },
     "descripcion": {
-      "es": "¡Celebramos 3 años de comunidad! Únete a este evento especial lleno de charlas, dinámicas, premios y sorpresas para todos los desarrolladores.",
-      "en": "Celebrating 3 years of community! Join this special event filled with talks, activities, prizes, and surprises for all developers.",
-      "pt": "Comemoramos 3 anos de comunidade! Junte-se a este evento especial repleto de palestras, dinâmicas, prêmios e surpresas para todos os desenvolvedores."
+      "es": "¡Celebramos 3 años de comunidad! Únete a este evento especial con charlas, dinámicas y espacios abiertos para desarrolladores.",
+      "en": "Celebrating 3 years of community! Join this special event with talks, activities, and open spaces for developers.",
+      "pt": "Comemoramos 3 anos de comunidade! Junte-se a este evento especial com palestras, dinâmicas e espaços abertos para desenvolvedores."
+    },
+    "descripcion_completa": {
+      "es": "World Wide Dev's cumple 3 años reuniendo a programadores, estudiantes y entusiastas de Latinoamérica.<br>Durante la transmisión del aniversario compartiremos charlas de la comunidad, repaso de proyectos destacados y dinámicas en vivo abiertas para todos los miembros.",
+      "en": "World Wide Dev's turns 3 years old bringing together programmers, students, and tech enthusiasts across Latin America.<br>During the anniversary stream we will share community talks, highlights of member projects, and live activities open to everyone.",
+      "pt": "A World Wide Dev's completa 3 anos reunindo programadores, estudantes e entusiastas da América Latina.<br>Durante a transmissão de aniversário compartilharemos palestras da comunidade, destaques de projetos e dinâmicas ao vivo abertas para todos."
     },
     "fecha_inicio": "2027-01-03T06:00:00",
     "imagen": "/img/3_aniversario_ad.png",
     "color": "#033246",
-    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+    "botones": [
+      {
+        "texto": {
+          "es": "Unirse al grupo del evento",
+          "en": "Join event group",
+          "pt": "Entrar no grupo do evento"
+        },
+        "url": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+        "tipo": "primario",
+        "icono": "ri-whatsapp-line"
+      }
+    ],
+    "secciones": []
   }
 ]

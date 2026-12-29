@@ -1009,13 +1009,13 @@ function getCurrentChicagoTime() {
             'jelajah': 'explorar'
         };
 
-        function buildRoutePath(region, lang, pageId, projectId = null) {
+        function buildRoutePath(region, lang, pageId, detailId = null) {
             const langKey = lang || (typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es');
             const langSlugs = PAGE_SLUGS_BY_LANG[langKey] || PAGE_SLUGS_BY_LANG['es'];
             const slug = (langSlugs && langSlugs[pageId] !== undefined) ? langSlugs[pageId] : (PAGE_TO_SLUG[pageId] || '');
             if (!slug) return "/" + region + "/" + langKey;
-            if (pageId === 'projects' && projectId) {
-                return "/" + region + "/" + langKey + "/" + slug + "/" + projectId;
+            if ((pageId === 'projects' || pageId === 'eventos') && detailId) {
+                return "/" + region + "/" + langKey + "/" + slug + "/" + detailId;
             }
             return "/" + region + "/" + langKey + "/" + slug;
         }
@@ -1030,18 +1030,18 @@ function getCurrentChicagoTime() {
             };
         }
 
-        function updateUrlFromState(pageId, projectId = null) {
+        function updateUrlFromState(pageId, detailId = null) {
             const region = window.currentRegion || localStorage.getItem('wwd_region') || 'latam';
             const lang = typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : (window.currentLanguage || 'es');
-            const newPath = buildRoutePath(region, lang, pageId, projectId);
+            const newPath = buildRoutePath(region, lang, pageId, detailId);
             if (window.location.pathname !== newPath) {
                 try {
-                    history.pushState({ pageId, region, lang, projectId }, '', newPath);
+                    history.pushState({ pageId, region, lang, projectId: pageId === 'projects' ? detailId : null, eventId: pageId === 'eventos' ? detailId : null, detailId }, '', newPath);
                 } catch (e) { }
             }
         }
 
-        function switchPage(pageId, pushState = true, projectId = null) {
+        function switchPage(pageId, pushState = true, detailId = null) {
             window.currentPageView = pageId;
             const navLinks = document.querySelectorAll('.nav-center-links .nav-link, .mobile-nav-links .mobile-nav-link');
             navLinks.forEach(link => link.classList.remove('active'));
@@ -1062,23 +1062,33 @@ function getCurrentChicagoTime() {
             }
             if (activeMobLink) activeMobLink.classList.add('active');
 
-            // Si se pasa un projectId para proyectos, mostramos la sección de detalle
-            const detailSec = document.getElementById('content-proyecto-detalle');
-            if (pageId === 'projects' && projectId) {
-                window.currentViewingProjectId = projectId;
+            // Detalle de proyecto o detalle de evento
+            if (pageId === 'projects' && detailId) {
+                window.currentViewingProjectId = detailId;
+                window.currentViewingEventId = null;
                 if (typeof renderProyectoDetalleById === 'function') {
-                    renderProyectoDetalleById(projectId);
+                    renderProyectoDetalleById(detailId);
                 }
             } else if (pageId === 'projects') {
                 window.currentViewingProjectId = null;
+            }
+
+            if (pageId === 'eventos' && detailId) {
+                window.currentViewingEventId = detailId;
+                window.currentViewingProjectId = null;
+                if (typeof renderEventoDetalleById === 'function') {
+                    renderEventoDetalleById(detailId);
+                }
+            } else if (pageId === 'eventos') {
+                window.currentViewingEventId = null;
             }
 
             // Mapeo de secciones visibles según la página seleccionada
             const sectionMap = {
                 'presentacion': ['hero-slider', 'presentacion', 'stats'],
                 'grupos': ['content-grupos'],
-                'projects': (pageId === 'projects' && projectId) ? ['content-proyecto-detalle'] : ['content-proyectos'],
-                'eventos': ['content-eventos'],
+                'projects': (pageId === 'projects' && detailId) ? ['content-proyecto-detalle'] : ['content-proyectos'],
+                'eventos': (pageId === 'eventos' && detailId) ? ['content-evento-detalle'] : ['content-eventos'],
                 'equipo': ['content-admins', 'content-colaboradores'],
                 'faqs': ['content-faqs'],
                 'networking': ['content-networking'],
@@ -1128,7 +1138,7 @@ function getCurrentChicagoTime() {
 
             // === ROUTING: Actualizar la URL del navegador ===
             if (pushState) {
-                updateUrlFromState(pageId, projectId);
+                updateUrlFromState(pageId, detailId);
             }
         }
         window.switchPage = switchPage;
@@ -1145,39 +1155,54 @@ function getCurrentChicagoTime() {
         }
         window.backToProjectsList = backToProjectsList;
 
+        // Abrir detalle de evento / curso
+        function openEventDetail(eventId, pushState = true) {
+            switchPage('eventos', pushState, eventId);
+        }
+        window.openEventDetail = openEventDetail;
+
+        // Volver a la lista de eventos
+        function backToEventsList(pushState = true) {
+            switchPage('eventos', pushState, null);
+        }
+        window.backToEventsList = backToEventsList;
+
         // === ROUTING: Navegar al presionar atrás/adelante en el navegador ===
         window.addEventListener('popstate', (e) => {
             const parsed = parseRoutePath(window.location.pathname);
             const targetRegion = (e.state && e.state.region) || parsed.region || window.currentRegion || 'latam';
             const targetLang = (e.state && e.state.lang) || parsed.lang || (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es');
             const pageId = (e.state && e.state.pageId) || SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
-            const projectId = (e.state && e.state.projectId) || ((pageId === 'projects') ? parsed.subSlug : null);
+            const detailId = (e.state && (e.state.detailId || e.state.projectId || e.state.eventId)) || ((pageId === 'projects' || pageId === 'eventos') ? parsed.subSlug : null);
 
             const activeRegion = window.currentRegion || 'latam';
             const activeLang = typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es';
 
             if ((targetRegion !== activeRegion || targetLang !== activeLang) && typeof window.changeLocale === 'function') {
-                window.changeLocale(targetRegion, targetLang, pageId, projectId, false);
+                window.changeLocale(targetRegion, targetLang, pageId, detailId, false);
                 return;
             }
-            switchPage(pageId, false, projectId);
+            switchPage(pageId, false, detailId);
         });
 
         // === ROUTING: Detectar ruta inicial al cargar el sitio ===
         function getInitialStateFromUrl() {
             const parsed = parseRoutePath(window.location.pathname);
             const pageId = SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
-            const projectId = (pageId === 'projects') ? parsed.subSlug : null;
+            const detailId = (pageId === 'projects' || pageId === 'eventos') ? parsed.subSlug : null;
             return {
                 region: parsed.region || null,
                 lang: parsed.lang || null,
                 pageId: pageId,
-                projectId: projectId
+                projectId: pageId === 'projects' ? detailId : null,
+                eventId: pageId === 'eventos' ? detailId : null,
+                detailId: detailId
             };
         }
         window._initialRouteState = getInitialStateFromUrl();
         window._initialRoutePageId = window._initialRouteState ? window._initialRouteState.pageId : 'presentacion';
         window._initialRouteProjectId = window._initialRouteState ? window._initialRouteState.projectId : null;
+        window._initialRouteEventId = window._initialRouteState ? window._initialRouteState.eventId : null;
 
         function toggleMobileMenu() {
             const panel = document.getElementById('mobile-nav-panel');
@@ -1401,8 +1426,10 @@ function getCurrentChicagoTime() {
         function applyPageVisibility() {
             if (typeof window.switchPage === 'function') {
                 const targetPage = window._initialRoutePageId || window.currentPageView || 'presentacion';
-                const targetProjectId = (targetPage === 'projects') ? window._initialRouteProjectId : null;
-                window.switchPage(targetPage, false, targetProjectId);
+                const targetDetailId = (targetPage === 'projects')
+                    ? window._initialRouteProjectId
+                    : ((targetPage === 'eventos') ? window._initialRouteEventId : null);
+                window.switchPage(targetPage, false, targetDetailId);
             }
         }
         window.applyPageVisibility = applyPageVisibility;
@@ -1919,43 +1946,455 @@ function getCurrentChicagoTime() {
                 }
             }
 
-                        // === LOAD EVENTOS ===
-            function renderEventos(eventos) {
+            // === LOAD EVENTOS ===
+            function slugifyEventId(text) {
+                return String(text || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '') || 'evento';
+            }
+
+            function getEventId(evento) {
+                if (!evento) return '';
+                if (evento.id && typeof evento.id === 'string' && evento.id.trim()) {
+                    return evento.id.trim();
+                }
+                const title = getLocalizedString(evento.titulo) || '';
+                return slugifyEventId(title);
+            }
+
+            function getEventTypeKey(evento) {
+                if (!evento || !evento.tipo) return 'evento';
+                if (typeof evento.tipo === 'string') return evento.tipo.trim().toLowerCase() || 'evento';
+                const loc = getLocalizedString(evento.tipo);
+                return slugifyEventId(loc || 'evento');
+            }
+
+            function getEventTypeLabel(tipo) {
+                if (!tipo) return getUiText('eventTypeEvent') || 'Evento';
+                if (typeof tipo === 'object') {
+                    return getLocalizedString(tipo) || getUiText('eventTypeEvent') || 'Evento';
+                }
+                const key = String(tipo).trim().toLowerCase();
+                if (key === 'evento' || key === 'event') return getUiText('eventTypeEvent') || 'Evento';
+                if (key === 'curso' || key === 'course') return getUiText('eventTypeCourse') || 'Curso';
+                if (key === 'taller' || key === 'workshop') return getUiText('eventTypeWorkshop') || 'Taller';
+                if (key === 'charla' || key === 'talk') return getUiText('eventTypeTalk') || 'Charla';
+                return tipo.charAt(0).toUpperCase() + tipo.slice(1);
+            }
+
+            function getEventVisibleSections(evento) {
+                const rawSections = (evento && (evento.secciones || evento.grupos)) || [];
+                if (!Array.isArray(rawSections)) return [];
+                return rawSections
+                    .filter(isItemVisible)
+                    .map((sec, idx) => {
+                        const rawRecs = sec.grabaciones || sec.videos || sec.enlaces || sec.sesiones || [];
+                        const recs = Array.isArray(rawRecs) ? rawRecs.filter(isItemVisible) : [];
+                        return {
+                            key: `sec-${idx}`,
+                            titulo: getLocalizedString(sec.titulo || sec.nombre) || `Sección ${idx + 1}`,
+                            descripcion: getLocalizedString(sec.descripcion) || '',
+                            grabaciones: recs
+                        };
+                    });
+            }
+
+            function countEventRecordings(evento) {
+                return getEventVisibleSections(evento).reduce((acc, s) => acc + s.grabaciones.length, 0);
+            }
+
+            function formatEventDate(dateStr) {
+                if (!dateStr) return '';
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return String(dateStr);
+                const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
+                const localeMap = { es: 'es-ES', en: 'en-US', pt: 'pt-BR', ja: 'ja-JP', id: 'id-ID' };
+                try {
+                    return d.toLocaleDateString(localeMap[lang] || 'es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
+                } catch (e) {
+                    return d.toLocaleDateString();
+                }
+            }
+
+            function renderEventosList(visibleEventos, activeTypeFilter = 'all') {
                 const grid = document.getElementById('eventos-grid');
                 if (!grid) return;
                 grid.innerHTML = '';
-                const visibleEventos = (eventos || []).filter(isItemVisible);
 
-                if (visibleEventos && visibleEventos.length > 0) {
-                    visibleEventos.forEach(evento => {
+                const filtered = activeTypeFilter === 'all'
+                    ? visibleEventos
+                    : visibleEventos.filter(ev => getEventTypeKey(ev) === activeTypeFilter);
+
+                if (filtered && filtered.length > 0) {
+                    const region = window.currentRegion || 'latam';
+                    const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
+
+                    filtered.forEach(evento => {
+                        const eventId = getEventId(evento);
                         const card = document.createElement('a');
-                        card.href = evento.link || '#';
-                        card.target = '_blank';
-                        card.rel = 'noopener noreferrer';
+                        card.href = buildRoutePath(region, lang, 'eventos', eventId);
                         card.className = 'card event-card';
+                        card.setAttribute('data-event-id', eventId);
 
                         const titulo = getLocalizedString(evento.titulo) || '';
                         const desc = getLocalizedString(evento.descripcion) || '';
-                        const fecha = evento.fecha_inicio ? new Date(evento.fecha_inicio).toLocaleDateString() : '';
+                        const fecha = formatEventDate(evento.fecha_inicio);
+                        const tipoLabel = getEventTypeLabel(evento.tipo);
+                        const recCount = countEventRecordings(evento);
+                        const recText = recCount === 1
+                            ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
+                            : `${recCount} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
 
                         card.innerHTML = `
                             <div class="event-card-media">
                                 <img src="${evento.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
                             </div>
                             <div class="event-card-gradient"></div>
-                            ${fecha ? `<div class="event-card-date-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></div>` : ''}
+                            <div class="event-card-top-chips">
+                                <span class="event-card-type-chip">${tipoLabel}</span>
+                                ${fecha ? `<span class="event-card-date-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></span>` : ''}
+                                ${recCount > 0 ? `<span class="event-card-rec-chip"><i class="ri-video-line"></i><span>${recText}</span></span>` : ''}
+                            </div>
                             <div class="event-card-body">
                                 <h3 class="event-card-title">${titulo}</h3>
                                 <p class="event-card-desc">${desc}</p>
-                                <span class="event-card-link"><span>${getUiText('viewMore') || 'Ver más'}</span><i class="ri-arrow-right-line"></i></span>
+                                <span class="event-card-link"><span>${getUiText('viewDetails') || 'Ver detalles'}</span><i class="ri-arrow-right-line"></i></span>
                             </div>
                         `;
+
+                        card.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            openEventDetail(eventId, true);
+                        });
+
                         grid.appendChild(card);
                     });
                 } else {
                     grid.innerHTML = `<p class="loading">${getUiText('noEvents') || 'No hay eventos disponibles'}</p>`;
                 }
             }
+
+            function renderEventos(eventos) {
+                const grid = document.getElementById('eventos-grid');
+                if (!grid) return;
+                const visibleEventos = (eventos || []).filter(isItemVisible);
+                window._CURRENT_EVENTOS_LIST = visibleEventos;
+
+                const filtersEl = document.getElementById('eventos-type-filters');
+                if (filtersEl) {
+                    const typeMap = new Map();
+                    visibleEventos.forEach(ev => {
+                        const k = getEventTypeKey(ev);
+                        if (!typeMap.has(k)) typeMap.set(k, getEventTypeLabel(ev.tipo));
+                    });
+
+                    if (typeMap.size > 1) {
+                        filtersEl.style.display = 'flex';
+                        let activeFilter = 'all';
+                        const renderFilterPills = () => {
+                            filtersEl.innerHTML = '';
+                            const allBtn = document.createElement('button');
+                            allBtn.type = 'button';
+                            allBtn.className = `events-filter-pill ${activeFilter === 'all' ? 'active' : ''}`;
+                            allBtn.textContent = getUiText('allEventTypes') || 'Todos';
+                            allBtn.addEventListener('click', () => {
+                                activeFilter = 'all';
+                                renderFilterPills();
+                                renderEventosList(visibleEventos, activeFilter);
+                            });
+                            filtersEl.appendChild(allBtn);
+
+                            typeMap.forEach((label, key) => {
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = `events-filter-pill ${activeFilter === key ? 'active' : ''}`;
+                                btn.textContent = label;
+                                btn.addEventListener('click', () => {
+                                    activeFilter = key;
+                                    renderFilterPills();
+                                    renderEventosList(visibleEventos, activeFilter);
+                                });
+                                filtersEl.appendChild(btn);
+                            });
+                        };
+                        renderFilterPills();
+                    } else {
+                        filtersEl.style.display = 'none';
+                        filtersEl.innerHTML = '';
+                    }
+                }
+
+                renderEventosList(visibleEventos, 'all');
+
+                if (window.currentViewingEventId) {
+                    renderEventoDetalleById(window.currentViewingEventId);
+                }
+            }
+
+            function renderEventoDetalleById(eventId) {
+                const detailContent = document.getElementById('evento-detalle-content');
+                if (!detailContent) return;
+
+                const eventos = window._CURRENT_EVENTOS_LIST || ((window._WWD_DATA && window._WWD_DATA.eventos) || []).filter(isItemVisible);
+                const evento = eventos.find(ev => getEventId(ev) === eventId);
+
+                if (!evento) {
+                    detailContent.innerHTML = `
+                        <div class="event-detail-wrapper">
+                            <button type="button" class="project-detail-back-btn" onclick="backToEventsList(true)">
+                                <i class="ri-arrow-left-line"></i> ${getUiText('backToEvents') || 'Volver a Eventos'}
+                            </button>
+                            <div class="event-detail-empty">
+                                <h3>${getUiText('eventNotFoundTitle') || 'Evento no encontrado'}</h3>
+                                <p>${getUiText('eventNotFoundDesc') || 'El evento o curso que buscas no existe o ya no está disponible.'}</p>
+                                <button type="button" class="event-detail-btn-primary" onclick="backToEventsList(true)">
+                                    <span>${getUiText('backToEvents') || 'Volver a Eventos'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const titulo = getLocalizedString(evento.titulo) || '';
+                const resumen = getLocalizedString(evento.descripcion) || '';
+                const descripcionCompleta = getLocalizedString(evento.descripcion_completa) || '';
+                const tipoLabel = getEventTypeLabel(evento.tipo);
+                const fecha = formatEventDate(evento.fecha_inicio);
+                const modalidad = getLocalizedString(evento.modalidad) || '';
+                const coverSrc = evento.imagen || '/img/networking_ad.png';
+
+                const sections = getEventVisibleSections(evento).filter(s => s.grabaciones.length > 0);
+                const totalRecordings = sections.reduce((acc, s) => acc + s.grabaciones.length, 0);
+
+                // Botones de acción (array `botones` o respaldo desde `link`)
+                const rawButtons = Array.isArray(evento.botones) && evento.botones.length > 0
+                    ? evento.botones.filter(isItemVisible)
+                    : (evento.link ? [{
+                        texto: getUiText('joinEvent') || 'Unirse al evento',
+                        url: evento.link,
+                        tipo: 'primario',
+                        icono: 'ri-external-link-line'
+                    }] : []);
+
+                const buttonsHtml = rawButtons.map((btn, idx) => {
+                    const label = getLocalizedString(btn.texto || btn.label) || getUiText('joinEvent') || 'Ir al enlace';
+                    const isPrimary = (btn.tipo || (idx === 0 ? 'primario' : 'secundario')) === 'primario';
+                    const cls = isPrimary ? 'event-detail-btn-primary' : 'event-detail-btn-secondary';
+                    const iconClass = btn.icono || (btn.tab ? 'ri-arrow-right-line' : 'ri-external-link-line');
+                    if (btn.tab) {
+                        const safeTab = String(btn.tab).replace(/'/g, "\\'");
+                        return `
+                            <button type="button" class="${cls}" onclick="switchPage('${safeTab}', true)">
+                                ${iconClass ? `<i class="${iconClass}"></i>` : ''}
+                                <span>${label}</span>
+                            </button>
+                        `;
+                    }
+                    const href = btn.url || btn.link || '#';
+                    return `
+                        <a href="${href}" target="_blank" rel="noopener noreferrer" class="${cls}">
+                            ${iconClass ? `<i class="${iconClass}"></i>` : ''}
+                            <span>${label}</span>
+                        </a>
+                    `;
+                }).join('');
+
+                // Metadatos compactos
+                const metaItems = [];
+                if (fecha) {
+                    metaItems.push(`<span class="event-meta-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></span>`);
+                }
+                if (modalidad) {
+                    metaItems.push(`<span class="event-meta-chip"><i class="ri-vidicon-line"></i><span>${modalidad}</span></span>`);
+                }
+                if (totalRecordings > 0) {
+                    const recLabel = totalRecordings === 1
+                        ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
+                        : `${totalRecordings} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
+                    metaItems.push(`<span class="event-meta-chip"><i class="ri-play-list-2-line"></i><span>${recLabel}</span></span>`);
+                }
+
+                // Descripción completa en párrafos
+                let proseHtml = '';
+                if (descripcionCompleta && descripcionCompleta.trim() && descripcionCompleta.trim() !== resumen.trim()) {
+                    const paragraphs = descripcionCompleta
+                        .split(/<br\s*[\/]?>|\n+/gi)
+                        .map(p => p.trim())
+                        .filter(Boolean);
+                    if (paragraphs.length > 0) {
+                        proseHtml = `
+                            <article class="event-detail-prose-block">
+                                <div class="event-detail-prose">
+                                    ${paragraphs.map(p => `<p>${p}</p>`).join('')}
+                                </div>
+                            </article>
+                        `;
+                    }
+                }
+
+                // Bloque de secciones y grabaciones
+                let recordingsBlockHtml = '';
+                const hasSectionsField = Array.isArray(evento.secciones) || Array.isArray(evento.grupos);
+
+                if (sections.length > 0 && totalRecordings > 0) {
+                    const tabsHtml = sections.length > 1 ? `
+                        <div class="event-sections-tabs" role="tablist" aria-label="${getUiText('eventRecordings') || 'Grabaciones'}">
+                            <button type="button" class="event-section-tab active" data-section-filter="all" onclick="filterEventDetailSection('all')">
+                                ${getUiText('allSections') || 'Todas'}
+                            </button>
+                            ${sections.map(sec => `
+                                <button type="button" class="event-section-tab" data-section-filter="${sec.key}" onclick="filterEventDetailSection('${sec.key}')">
+                                    <span>${sec.titulo}</span>
+                                    <span class="event-section-tab-count">${sec.grabaciones.length}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    ` : '';
+
+                    const groupsHtml = sections.map(sec => {
+                        if (!sec.grabaciones.length) return '';
+                        const secCountText = sec.grabaciones.length === 1
+                            ? `1 ${getUiText('eventRecordingSingle') || 'grabación'}`
+                            : `${sec.grabaciones.length} ${getUiText('eventRecordingsUnit') || 'grabaciones'}`;
+
+                        const cardsHtml = sec.grabaciones.map(rec => {
+                            const recTitle = getLocalizedString(rec.titulo || rec.nombre) || '';
+                            const recDesc = getLocalizedString(rec.descripcion) || '';
+                            const recCover = rec.portada || rec.imagen || coverSrc;
+                            const recDate = formatEventDate(rec.fecha);
+                            const recDuration = rec.duracion ? String(rec.duracion) : '';
+                            const recSpeaker = getLocalizedString(rec.ponente || rec.host) || '';
+                            const watchUrl = rec.enlace || rec.url || rec.link || '';
+                            const downloadUrl = rec.enlace_descarga || rec.descarga || rec.downloadUrl || '';
+                            const primaryHref = watchUrl || downloadUrl || '#';
+
+                            const subMeta = [recDate, recSpeaker].filter(Boolean).join(' · ');
+
+                            return `
+                                <article class="event-recording-card">
+                                    <a href="${primaryHref}" target="_blank" rel="noopener noreferrer" class="event-recording-thumb" aria-label="${recTitle}">
+                                        <img src="${recCover}" alt="${recTitle}" loading="lazy" onerror="this.onerror=null; this.src='${coverSrc}'">
+                                        <div class="event-recording-thumb-overlay"></div>
+                                        <span class="event-recording-play-badge" aria-hidden="true"><i class="ri-play-fill"></i></span>
+                                        ${recDuration ? `<span class="event-recording-duration">${recDuration}</span>` : ''}
+                                    </a>
+                                    <div class="event-recording-body">
+                                        ${subMeta ? `<div class="event-recording-meta">${subMeta}</div>` : ''}
+                                        <h4 class="event-recording-title">
+                                            <a href="${primaryHref}" target="_blank" rel="noopener noreferrer">${recTitle}</a>
+                                        </h4>
+                                        ${recDesc ? `<p class="event-recording-desc">${recDesc}</p>` : ''}
+                                        <div class="event-recording-actions">
+                                            ${watchUrl ? `
+                                                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-btn-watch">
+                                                    <i class="ri-play-circle-line"></i>
+                                                    <span>${getUiText('watchRecording') || 'Ver grabación'}</span>
+                                                    <i class="ri-external-link-line event-rec-ext-icon"></i>
+                                                </a>
+                                            ` : ''}
+                                            ${downloadUrl ? `
+                                                <a href="${downloadUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-btn-download">
+                                                    <i class="ri-download-2-line"></i>
+                                                    <span>${getUiText('downloadRecording') || 'Descargar'}</span>
+                                                </a>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </article>
+                            `;
+                        }).join('');
+
+                        return `
+                            <div class="event-recording-group" data-section-key="${sec.key}">
+                                <div class="event-recording-group-header">
+                                    <div>
+                                        <h3 class="event-recording-group-title">${sec.titulo}</h3>
+                                        ${sec.descripcion ? `<p class="event-recording-group-desc">${sec.descripcion}</p>` : ''}
+                                    </div>
+                                    <span class="event-recording-group-count">${secCountText}</span>
+                                </div>
+                                <div class="event-recordings-grid">
+                                    ${cardsHtml}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const summaryLabel = sections.length > 1
+                        ? `${sections.length} ${getUiText('eventSectionsUnit') || 'secciones'} · ${totalRecordings} ${totalRecordings === 1 ? (getUiText('eventRecordingSingle') || 'grabación') : (getUiText('eventRecordingsUnit') || 'grabaciones')}`
+                        : `${totalRecordings} ${totalRecordings === 1 ? (getUiText('eventRecordingSingle') || 'grabación') : (getUiText('eventRecordingsUnit') || 'grabaciones')}`;
+
+                    recordingsBlockHtml = `
+                        <section class="event-recordings-block" aria-label="${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}">
+                            <div class="event-recordings-header">
+                                <div>
+                                    <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}</h2>
+                                    <p class="event-recordings-summary">${summaryLabel}</p>
+                                </div>
+                                ${tabsHtml}
+                            </div>
+                            <div class="event-recordings-groups-list">
+                                ${groupsHtml}
+                            </div>
+                        </section>
+                    `;
+                } else if (hasSectionsField) {
+                    recordingsBlockHtml = `
+                        <section class="event-recordings-block event-recordings-empty-block">
+                            <div class="event-recordings-header">
+                                <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones de videollamadas'}</h2>
+                            </div>
+                            <p class="event-recordings-empty-note">${getUiText('noRecordingsYet') || 'Aún no hay grabaciones publicadas para este evento.'}</p>
+                        </section>
+                    `;
+                }
+
+                detailContent.innerHTML = `
+                    <div class="event-detail-wrapper">
+                        <div class="event-detail-topbar">
+                            <button type="button" class="project-detail-back-btn" onclick="backToEventsList(true)">
+                                <i class="ri-arrow-left-line"></i>
+                                <span>${getUiText('backToEvents') || 'Volver a Eventos'}</span>
+                            </button>
+                        </div>
+
+                        <header class="event-detail-hero">
+                            <div class="event-detail-hero-left">
+                                <span class="event-detail-type-kicker">${tipoLabel}</span>
+                                <h1 class="event-detail-hero-title">${titulo}</h1>
+                                ${resumen ? `<p class="event-detail-hero-desc">${resumen}</p>` : ''}
+                                ${metaItems.length > 0 ? `<div class="event-detail-meta-row">${metaItems.join('')}</div>` : ''}
+                                ${buttonsHtml ? `<div class="event-detail-actions">${buttonsHtml}</div>` : ''}
+                            </div>
+                            <div class="event-detail-hero-right">
+                                <div class="event-detail-cover">
+                                    <img src="${coverSrc}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
+                                </div>
+                            </div>
+                        </header>
+
+                        ${proseHtml}
+                        ${recordingsBlockHtml}
+                    </div>
+                `;
+            }
+            window.renderEventoDetalleById = renderEventoDetalleById;
+
+            window.filterEventDetailSection = function(sectionKey) {
+                const detailContent = document.getElementById('evento-detalle-content');
+                if (!detailContent) return;
+                detailContent.querySelectorAll('.event-section-tab').forEach(tab => {
+                    tab.classList.toggle('active', tab.getAttribute('data-section-filter') === sectionKey);
+                });
+                detailContent.querySelectorAll('.event-recording-group').forEach(group => {
+                    const match = sectionKey === 'all' || group.getAttribute('data-section-key') === sectionKey;
+                    group.style.display = match ? 'block' : 'none';
+                });
+            };
 
             // === LOAD ADMINS ===
             function extractAndApplyDominantColor(imgEl, cardEl) {
@@ -3345,6 +3784,32 @@ function getCurrentChicagoTime() {
                     return;
                 }
 
+                // Special handling for eventos: carousel + type filters + sibling event detail section
+                if (targetId === 'eventos-grid') {
+                    const html = `
+                    <section id="${config.id}" class="content-section">
+                        <div class="section-header-flex">
+                            <div class="section-header">
+                                <h2 class="section-title">${title}</h2>
+                                <p class="section-subtitle">${subtitle}</p>
+                            </div>
+                        </div>
+                        <div id="eventos-type-filters" class="events-type-filters" style="display: none;"></div>
+                        <div id="${targetId}" class="content-carousel">
+                            <div class="loading"><i class="ri-loader-4-line fa-spin"></i> ${getUiText('loading')}</div>
+                        </div>
+                        <div class="section-carousel-nav">
+                            <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', -1)" aria-label="${getUiText('prevSlide')}"><i class="ri-arrow-left-s-line"></i></button>
+                            <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', 1)" aria-label="${getUiText('nextSlide')}"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </section>
+                    <section id="content-evento-detalle" class="content-section event-detail-section" style="display: none;">
+                        <div id="evento-detalle-content"></div>
+                    </section>`;
+                    comContainer.insertAdjacentHTML('beforeend', html);
+                    return;
+                }
+
                 const html = `
                 <section id="${config.id}" class="content-section">
                     <div class="section-header-flex">
@@ -3369,6 +3834,32 @@ function getCurrentChicagoTime() {
                 if (!comContainer) return;
                 const title = getLocalizedString(config.title) || config.titleI18n;
                 const subtitle = getLocalizedString(config.subtitle) || config.subtitleI18n;
+
+                // Special handling for eventos: carousel + type filters + sibling event detail section
+                if (targetId === 'eventos-grid') {
+                    const html = `
+                    <section id="${config.id}" class="content-section">
+                        <div class="section-header-flex">
+                            <div class="section-header">
+                                <h2 class="section-title">${title}</h2>
+                                <p class="section-subtitle">${subtitle}</p>
+                            </div>
+                        </div>
+                        <div id="eventos-type-filters" class="events-type-filters" style="display: none;"></div>
+                        <div id="${targetId}" class="content-carousel">
+                            <div class="loading"><i class="ri-loader-4-line fa-spin"></i> ${getUiText('loading')}</div>
+                        </div>
+                        <div class="section-carousel-nav">
+                            <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', -1)" aria-label="${getUiText('prevSlide')}"><i class="ri-arrow-left-s-line"></i></button>
+                            <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', 1)" aria-label="${getUiText('nextSlide')}"><i class="ri-arrow-right-s-line"></i></button>
+                        </div>
+                    </section>
+                    <section id="content-evento-detalle" class="content-section event-detail-section" style="display: none;">
+                        <div id="evento-detalle-content"></div>
+                    </section>`;
+                    comContainer.insertAdjacentHTML('beforeend', html);
+                    return;
+                }
 
                 const html = `
                 <section id="${config.id}" class="content-section">
@@ -3461,7 +3952,11 @@ function getCurrentChicagoTime() {
                 closeMobileMenu();
 
                 const desiredPage = targetPage || window.currentPageView || 'presentacion';
-                const desiredProject = targetProjectId !== null ? targetProjectId : (desiredPage === 'projects' ? window.currentViewingProjectId : null);
+                const desiredDetail = targetProjectId !== null
+                    ? targetProjectId
+                    : (desiredPage === 'projects'
+                        ? window.currentViewingProjectId
+                        : (desiredPage === 'eventos' ? window.currentViewingEventId : null));
 
                 // Limpiar estado de datos previos para forzar recarga limpia de footer y secciones de la nueva región
                 window._WWD_DATA = {
@@ -3485,8 +3980,10 @@ function getCurrentChicagoTime() {
                 }
 
                 window._initialRoutePageId = finalPage;
-                window._initialRouteProjectId = finalPage === 'projects' ? desiredProject : null;
-                switchPage(finalPage, pushUrl, finalPage === 'projects' ? desiredProject : null);
+                window._initialRouteProjectId = finalPage === 'projects' ? desiredDetail : null;
+                window._initialRouteEventId = finalPage === 'eventos' ? desiredDetail : null;
+                const finalDetail = (finalPage === 'projects' || finalPage === 'eventos') ? desiredDetail : null;
+                switchPage(finalPage, pushUrl, finalDetail);
             }
             window.changeLocale = changeLocale;
 
@@ -3584,7 +4081,8 @@ function getCurrentChicagoTime() {
                             `;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', window.currentViewingProjectId || null, true);
+                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || null;
+                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', activeDetail, true);
                                 }
                             });
                             languagesList.appendChild(btn);
@@ -3607,7 +4105,8 @@ function getCurrentChicagoTime() {
                             btn.innerHTML = `<span>${langNames[langCode] || langCode}</span>`;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', window.currentViewingProjectId || null, true);
+                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || null;
+                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', activeDetail, true);
                                 }
                             });
                             mobLanguagesList.appendChild(btn);

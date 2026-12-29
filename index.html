@@ -11,13 +11,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Ruslan+Display&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Ruslan+Display&display=swap"
         rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     <link rel="icon" href="/logo.enc">
 
-    <link rel="stylesheet" href="/css/main.css?v=20261003_48">
+    <link rel="stylesheet" href="/css/main.css?v=20261227_13">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
@@ -297,10 +297,6 @@
                 <span class="ai-header-title">Byte <span class="ai-header-badge">Mini</span></span>
             </div>
             <div class="ai-header-actions">
-                <a href="byte.html" target="_blank" class="ai-header-btn"
-                    title="Abrir Byte completo a pantalla completa" aria-label="Abrir Byte completo">
-                    <i class="ri-external-link-line"></i>
-                </a>
                 <button class="ai-header-btn" onclick="clearAIChat()" title="Nuevo chat">
                     <i class="ri-edit-line"></i>
                 </button>
@@ -332,8 +328,17 @@
     </div>
 
     <!-- Scripts -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="/js/main.js?v=20261007_2"></script>
+    <script src="/js/main.js?v=20261229_16"></script>
+    <script type="module" src="/js/crystal-scene.js?v=20261229_16"></script>
 </body>
 
 </html>

@@ -82,7 +82,7 @@ function getCurrentChicagoTime() {
             {
                 title: 'Objetivo y feedback',
                 desc: 'Define el tipo de retroalimentación que te gustaría recibir.',
-                fields: ['feedbacktipo', 'buscacolaboradores', 'feedbackTipo', 'buscaColaboradores']
+                fields: ['feedbackTipo', 'buscaColaboradores']
             },
             {
                 title: 'Verificación de correo',
@@ -494,7 +494,7 @@ function getCurrentChicagoTime() {
 
             const nombre = memberData.nombre || 'Miembro';
             const rol = safeText(memberData.descripcion) || (typeof window.getUiText === 'function' ? window.getUiText('defaultAdminRole') : '') || '';
-            const foto = memberData.foto || 'img/default_profile.png';
+            const foto = memberData.foto || '/img/default_profile.png';
             const banner = memberData.banner || '';
 
             if (nameEl) nameEl.textContent = nombre;
@@ -801,6 +801,7 @@ function getCurrentChicagoTime() {
                 'eventos': 'events',
                 'equipo': 'team',
                 'faqs': 'faqs',
+                'networking': 'networking',
                 'explorar': 'explore'
             },
             pt: {
@@ -820,6 +821,7 @@ function getCurrentChicagoTime() {
                 'eventos': 'acara',
                 'equipo': 'tim',
                 'faqs': 'faq',
+                'networking': 'networking',
                 'explorar': 'jelajah'
             },
             ja: {
@@ -829,6 +831,7 @@ function getCurrentChicagoTime() {
                 'eventos': 'events',
                 'equipo': 'team',
                 'faqs': 'faqs',
+                'networking': 'networking',
                 'explorar': 'explore'
             }
         };
@@ -840,6 +843,7 @@ function getCurrentChicagoTime() {
             'eventos': 'eventos',
             'equipo': 'equipo',
             'faqs': 'faqs',
+            'networking': 'networking',
             'explorar': 'explorar'
         };
 
@@ -899,11 +903,13 @@ function getCurrentChicagoTime() {
         }
 
         function updateUrlFromState(pageId, projectId = null) {
-            const region = typeof currentRegion !== 'undefined' ? currentRegion : 'latam';
-            const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
+            const region = window.currentRegion || localStorage.getItem('wwd_region') || 'latam';
+            const lang = typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : (window.currentLanguage || 'es');
             const newPath = buildRoutePath(region, lang, pageId, projectId);
             if (window.location.pathname !== newPath) {
-                history.pushState({ pageId, region, lang, projectId }, '', newPath);
+                try {
+                    history.pushState({ pageId, region, lang, projectId }, '', newPath);
+                } catch (e) { }
             }
         }
 
@@ -979,6 +985,10 @@ function getCurrentChicagoTime() {
             } else {
                 document.body.classList.remove('page-networking');
             }
+            document.body.classList.toggle('page-presentacion', pageId === 'presentacion');
+            if (typeof window.syncPresentationCrystalsVisibility === 'function') {
+                window.syncPresentationCrystalsVisibility();
+            }
 
             // Scroll suave al inicio del contenedor
             const container = document.getElementById('site-page-container');
@@ -1009,26 +1019,20 @@ function getCurrentChicagoTime() {
 
         // === ROUTING: Navegar al presionar atrás/adelante en el navegador ===
         window.addEventListener('popstate', (e) => {
-            if (e.state && e.state.pageId) {
-                // Si cambió la región o idioma, recargar datos
-                if (e.state.region && e.state.region !== currentRegion) {
-                    localStorage.setItem('wwd_region', e.state.region);
-                    if (e.state.lang) localStorage.setItem('wwd_lang', e.state.lang);
-                    window.location.reload();
-                    return;
-                }
-                if (e.state.lang && typeof getCurrentLanguage === 'function' && e.state.lang !== getCurrentLanguage()) {
-                    localStorage.setItem('wwd_lang', e.state.lang);
-                    window.location.reload();
-                    return;
-                }
-                switchPage(e.state.pageId, false, e.state.projectId || null);
-            } else {
-                const parsed = parseRoutePath(window.location.pathname);
-                const pageId = SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
-                const projectId = (pageId === 'projects') ? parsed.subSlug : null;
-                switchPage(pageId, false, projectId);
+            const parsed = parseRoutePath(window.location.pathname);
+            const targetRegion = (e.state && e.state.region) || parsed.region || window.currentRegion || 'latam';
+            const targetLang = (e.state && e.state.lang) || parsed.lang || (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es');
+            const pageId = (e.state && e.state.pageId) || SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
+            const projectId = (e.state && e.state.projectId) || ((pageId === 'projects') ? parsed.subSlug : null);
+
+            const activeRegion = window.currentRegion || 'latam';
+            const activeLang = typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es';
+
+            if ((targetRegion !== activeRegion || targetLang !== activeLang) && typeof window.changeLocale === 'function') {
+                window.changeLocale(targetRegion, targetLang, pageId, projectId, false);
+                return;
             }
+            switchPage(pageId, false, projectId);
         });
 
         // === ROUTING: Detectar ruta inicial al cargar el sitio ===
@@ -1804,7 +1808,7 @@ function getCurrentChicagoTime() {
 
                         card.innerHTML = `
                             <div class="event-card-media">
-                                <img src="${evento.imagen || 'img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
+                                <img src="${evento.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
                             </div>
                             <div class="event-card-gradient"></div>
                             ${fecha ? `<div class="event-card-date-chip"><i class="ri-calendar-event-line"></i><span>${fecha}</span></div>` : ''}
@@ -2663,17 +2667,16 @@ function getCurrentChicagoTime() {
                         </div>
                     </div>
                 `;
-                footerEl.style.display = '';
+                footerEl.style.display = 'block';
             }
 
             // === CONFIGURATION-DRIVEN UI (ORQUESTADOR) ===
-            // Priorizar región/idioma de la URL sobre localStorage
+            // Priorizar región/idioma de la URL sobre localStorage (se valida contra regions.json al inicializar)
             const _routeState = window._initialRouteState || {};
             let currentRegion = _routeState.region || localStorage.getItem('wwd_region') || 'latam';
             let currentLanguage = _routeState.lang || localStorage.getItem('wwd_lang') || null;
-            // Guardar en localStorage para futuras visitas
-            if (_routeState.region) localStorage.setItem('wwd_region', _routeState.region);
-            if (_routeState.lang) localStorage.setItem('wwd_lang', _routeState.lang);
+            window.currentRegion = currentRegion;
+            window.currentLanguage = currentLanguage;
             let availableRegions = [];
 
             const SECTION_RENDERERS = {
@@ -2792,85 +2795,233 @@ function getCurrentChicagoTime() {
                 },
                 'presentation': (data, sectionConfig) => {
                     const container = document.getElementById('dynamic-app-container');
+                    const t = (obj) => getLocalizedString(obj);
+
+                    const copy = {
+                        ctaPrimary: {
+                            es: 'Explorar grupos',
+                            en: 'Explore groups',
+                            pt: 'Explorar grupos',
+                            ja: 'グループを見る'
+                        },
+                        ctaSecondary: {
+                            es: 'Ver proyectos',
+                            en: 'View projects',
+                            pt: 'Ver projetos',
+                            ja: 'プロジェクトを見る'
+                        },
+                        pillar1Title: {
+                            es: 'Salas por tecnología',
+                            en: 'Rooms by technology',
+                            pt: 'Salas por tecnologia',
+                            ja: '技術別の専門ルーム'
+                        },
+                        pillar1Desc: {
+                            es: 'Grupos de WhatsApp organizados por área: frontend, backend, Python, IA, Linux, videojuegos, ciberseguridad e inglés técnico.',
+                            en: 'WhatsApp groups organized by discipline: frontend, backend, Python, AI, Linux, game dev, cybersecurity, and technical English.',
+                            pt: 'Grupos no WhatsApp organizados por área: frontend, backend, Python, IA, Linux, jogos, cibersegurança e inglês técnico.',
+                            ja: 'フロントエンド、バックエンド、Python、AI、Linux、ゲーム開発、セキュリティなど分野別のWhatsAppグループ。'
+                        },
+                        pillar1Link: {
+                            es: 'Explorar grupos',
+                            en: 'Browse groups',
+                            pt: 'Explorar grupos',
+                            ja: 'グループ一覧'
+                        },
+                        pillar2Title: {
+                            es: 'Proyectos de la comunidad',
+                            en: 'Community projects',
+                            pt: 'Projetos da comunidade',
+                            ja: 'メンバーのプロジェクト'
+                        },
+                        pillar2Desc: {
+                            es: 'Escaparate de herramientas, plataformas y repositorios creados por miembros para recibir retroalimentación y sumar colaboradores.',
+                            en: 'Showcase of tools, platforms, and repositories built by members to gather feedback and find collaborators.',
+                            pt: 'Vitrine de ferramentas, plataformas e repositórios criados por membros para receber feedback e somar colaboradores.',
+                            ja: 'メンバーが開発したツールやリポジトリを公開し、フィードバックや共同開発者を募る場。'
+                        },
+                        pillar2Link: {
+                            es: 'Ver proyectos',
+                            en: 'View projects',
+                            pt: 'Ver projetos',
+                            ja: 'プロジェクト一覧'
+                        },
+                        pillar3Title: {
+                            es: 'Recursos y estudio',
+                            en: 'Resources & study',
+                            pt: 'Recursos e estudo',
+                            ja: '教材・学習資料'
+                        },
+                        pillar3Desc: {
+                            es: 'Carpetas abiertas en Google Drive con guías desde cero, revisión de portafolios, vacantes y club de lectura técnica.',
+                            en: 'Open Google Drive folders with beginner guides, portfolio reviews, job leads, and a technical book club.',
+                            pt: 'Pastas abertas no Google Drive com guias desde o zero, revisão de portfólios, vagas e clube de leitura técnica.',
+                            ja: '初心者向けガイドをまとめたGoogle Drive、ポートフォリオ添削、求人共有、技術書の読書会。'
+                        },
+                        pillar3Link: {
+                            es: 'Preguntas frecuentes',
+                            en: 'Read FAQs',
+                            pt: 'Perguntas frequentes',
+                            ja: 'よくある質問'
+                        },
+                        netLabel: {
+                            es: 'Networking en vivo',
+                            en: 'Live networking',
+                            pt: 'Networking ao vivo',
+                            ja: 'ライブネットワーキング'
+                        },
+                        netTitle: {
+                            es: 'Sesiones de presentación y feedback técnico',
+                            en: 'Live demo and technical feedback sessions',
+                            pt: 'Sessões de apresentação e feedback técnico',
+                            ja: 'ライブデモ＆技術フィードバックセッション'
+                        },
+                        netDesc: {
+                            es: 'Espacio semanal para mostrar proyectos en desarrollo, revisar decisiones de arquitectura y resolver dudas directamente con otros desarrolladores.',
+                            en: 'Weekly sessions to demo projects in progress, review architecture decisions, and get direct feedback from fellow developers.',
+                            pt: 'Espaço semanal para apresentar projetos em desenvolvimento, revisar decisões de arquitetura e tirar dúvidas com outros desenvolvedores.',
+                            ja: '開発中のプロジェクトを発表し、設計の判断や課題を他の開発者と直接議論する週間セッション。'
+                        },
+                        netLink: {
+                            es: 'Ver Networking',
+                            en: 'View Networking',
+                            pt: 'Ver Networking',
+                            ja: 'ネットワーキングを見る'
+                        },
+                        spec1Key: { es: '5 min demo', en: '5 min demo', pt: '5 min demo', ja: '5分デモ' },
+                        spec1Val: {
+                            es: 'Exposición funcional compartiendo pantalla, código o interfaz.',
+                            en: 'Functional walkthrough sharing your screen, code, or interface.',
+                            pt: 'Apresentação funcional compartilhando tela, código ou interface.',
+                            ja: '画面・コード・UIを共有しながらのライブデモ。'
+                        },
+                        spec2Key: { es: '5 min feedback', en: '5 min feedback', pt: '5 min feedback', ja: '5分質疑' },
+                        spec2Val: {
+                            es: 'Preguntas, revisión de arquitectura y observaciones de UI/UX.',
+                            en: 'Questions, architecture review, and UI/UX observations.',
+                            pt: 'Perguntas, revisão de arquitetura e observações de UI/UX.',
+                            ja: '質疑応答、設計レビュー、UI/UXの改善提案。'
+                        },
+                        spec3Key: { es: 'Alcance', en: 'Scope', pt: 'Escopo', ja: '対象' },
+                        spec3Val: {
+                            es: 'Desde prototipos y repositorios personales hasta productos en producción.',
+                            en: 'From early prototypes and personal repos to products in production.',
+                            pt: 'De protótipos e repositórios pessoais a produtos em produção.',
+                            ja: '初期プロトタイプから本番運用中のプロダクトまで。'
+                        },
+                        spec4Key: { es: 'Actividades', en: 'Activities', pt: 'Atividades', ja: '活動' },
+                        spec4Val: {
+                            es: 'Charlas técnicas, talleres prácticos y práctica de inglés.',
+                            en: 'Technical talks, hands-on workshops, and English practice.',
+                            pt: 'Palestras técnicas, workshops práticos e prática de inglês.',
+                            ja: '技術トーク、実践ワークショップ、英語練習。'
+                        }
+                    };
+
+                    const hasNetworkingSection = window._WWD_CONFIG && Array.isArray(window._WWD_CONFIG.sections) && window._WWD_CONFIG.sections.some(s => s.id === 'content-networking');
+                    const networkingTargetPage = hasNetworkingSection ? 'networking' : 'eventos';
+
                     const html = `
                         <section class="presentation-section" id="${sectionConfig.id}">
-                            <div class="container">
-                                <div class="presentation-header">
-                                    <h2 class="presentation-title">${getLocalizedString(sectionConfig.title)}</h2>
-                                    <p class="presentation-desc">${getLocalizedString(sectionConfig.subtitle)}</p>
+                            <div class="presentation-crystals-stage" aria-hidden="true">
+                                <canvas id="presentation-crystals-canvas" class="presentation-crystals-canvas"></canvas>
+                            </div>
+
+                            <div class="container pres-editorial">
+                                <!-- Sección dedicada 2027: el 27 se renderiza y descompone en el lienzo 3D principal -->
+                                <div class="pres-2027-stage" id="pres-2027-stage">
+                                    <div class="pres-2027-canvas-wrap">
+                                        <span class="pres-2027-fallback" aria-hidden="true">27</span>
+                                        <h2 class="pres-2027-sr">2027</h2>
+                                    </div>
+                                    <div class="pres-2027-caption">
+                                        <span>World Wide Dev&#39;s</span>
+                                        <span>2027</span>
+                                    </div>
                                 </div>
-                                <div class="presentation-grid" id="presentation-grid">
-                                    <!-- Cards rendered dynamically if needed, or hardcoded for now if data is empty -->
+
+                                <!-- Encabezado principal de presentación -->
+                                <header class="pres-lead">
+                                    <div class="pres-lead-title-col">
+                                        <h2 class="pres-display-title">${t(sectionConfig.title)}</h2>
+                                    </div>
+                                    <div class="pres-lead-body-col">
+                                        <p class="pres-lead-desc">${t(sectionConfig.subtitle)}</p>
+                                        <div class="pres-lead-actions">
+                                            <button type="button" class="pres-action-primary" onclick="switchPage('grupos')">
+                                                <span>${t(copy.ctaPrimary)}</span>
+                                                <i class="ri-arrow-right-line"></i>
+                                            </button>
+                                            <button type="button" class="pres-action-link" onclick="switchPage('projects')">
+                                                <span>${t(copy.ctaSecondary)}</span>
+                                                <i class="ri-arrow-right-up-line"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </header>
+
+                                <!-- Tres pilares principales -->
+                                <div class="pres-index-grid">
+                                    <article class="pres-index-col" onclick="switchPage('grupos')">
+                                        <h3 class="pres-index-title">${t(copy.pillar1Title)}</h3>
+                                        <p class="pres-index-desc">${t(copy.pillar1Desc)}</p>
+                                        <span class="pres-index-link">${t(copy.pillar1Link)} <i class="ri-arrow-right-line"></i></span>
+                                    </article>
+
+                                    <article class="pres-index-col" onclick="switchPage('projects')">
+                                        <h3 class="pres-index-title">${t(copy.pillar2Title)}</h3>
+                                        <p class="pres-index-desc">${t(copy.pillar2Desc)}</p>
+                                        <span class="pres-index-link">${t(copy.pillar2Link)} <i class="ri-arrow-right-line"></i></span>
+                                    </article>
+
+                                    <article class="pres-index-col" onclick="switchPage('faqs')">
+                                        <h3 class="pres-index-title">${t(copy.pillar3Title)}</h3>
+                                        <p class="pres-index-desc">${t(copy.pillar3Desc)}</p>
+                                        <span class="pres-index-link">${t(copy.pillar3Link)} <i class="ri-arrow-right-line"></i></span>
+                                    </article>
+                                </div>
+
+                                <!-- Formato de Networking -->
+                                <div class="pres-feature-split">
+                                    <div class="pres-feature-intro">
+                                        <span class="pres-feature-label">${t(copy.netLabel)}</span>
+                                        <h3 class="pres-feature-title">${t(copy.netTitle)}</h3>
+                                        <p class="pres-feature-desc">${t(copy.netDesc)}</p>
+                                        <button type="button" class="pres-action-link" onclick="switchPage('${networkingTargetPage}')">
+                                            <span>${t(copy.netLink)}</span>
+                                            <i class="ri-arrow-right-line"></i>
+                                        </button>
+                                    </div>
+
+                                    <dl class="pres-spec-list">
+                                        <div class="pres-spec-row">
+                                            <dt>${t(copy.spec1Key)}</dt>
+                                            <dd>${t(copy.spec1Val)}</dd>
+                                        </div>
+                                        <div class="pres-spec-row">
+                                            <dt>${t(copy.spec2Key)}</dt>
+                                            <dd>${t(copy.spec2Val)}</dd>
+                                        </div>
+                                        <div class="pres-spec-row">
+                                            <dt>${t(copy.spec3Key)}</dt>
+                                            <dd>${t(copy.spec3Val)}</dd>
+                                        </div>
+                                        <div class="pres-spec-row">
+                                            <dt>${t(copy.spec4Key)}</dt>
+                                            <dd>${t(copy.spec4Val)}</dd>
+                                        </div>
+                                    </dl>
                                 </div>
                             </div>
                         </section>`;
                     container.insertAdjacentHTML('beforeend', html);
-                    // Render presentation cards if they come from data, or fallback default community pillars
-                    const grid = document.getElementById('presentation-grid');
-                    const presentationCards = (data && data.length > 0) ? data : [
-                        {
-                            icono: 'ri-group-line',
-                            titulo: {
-                                es: 'Comunidad & Networking',
-                                en: 'Community & Networking',
-                                pt: 'Comunidade & Networking',
-                                id: 'Komunitas & Networking',
-                                ja: 'コミュニティとネットワーキング'
-                            },
-                            descripcion: {
-                                es: 'Conecta con programadores de toda la región, comparte tus proyectos, resuelve dudas técnicas y amplía tu red profesional.',
-                                en: 'Connect with developers across the region, share your projects, solve technical questions, and expand your professional network.',
-                                pt: 'Conecte-se com desenvolvedores de toda a região, compartilhe seus projetos e expanda sua rede profissional.',
-                                id: 'Terhubung dengan pengembang di seluruh wilayah, bagikan proyek Anda, dan perluas jaringan profesional Anda.',
-                                ja: '地域の開発者とつながり、プロジェクトを共有し、技術的な疑問を解決して、専門的なネットワークを広げましょう。'
-                            }
-                        },
-                        {
-                            icono: 'ri-book-open-line',
-                            titulo: {
-                                es: 'Salas de Estudio & Recursos',
-                                en: 'Study Rooms & Resources',
-                                pt: 'Salas de Estudo & Recursos',
-                                id: 'Ruang Belajar & Sumber Daya',
-                                ja: '学習ルームとリソース'
-                            },
-                            descripcion: {
-                                es: 'Accede a grupos temáticos de WhatsApp por tecnología, repositorios colaborativos, guías prácticas y materiales educativos de libre acceso.',
-                                en: 'Access technology-specialized WhatsApp groups, collaborative repositories, practical guides, and free educational materials.',
-                                pt: 'Acesse grupos temáticos de WhatsApp por tecnologia, repositórios colaborativos, guias práticos e materiais educativos gratuitos.',
-                                id: 'Akses grup WhatsApp bertema berdasarkan teknologi, repositori kolaboratif, panduan praktis, dan materi edukasi gratis.',
-                                ja: '技術別のWhatsAppグループ、共同リポジトリ、実践ガイド、無料の教育資料にアクセス。'
-                            }
-                        },
-                        {
-                            icono: 'ri-calendar-check-line',
-                            titulo: {
-                                es: 'Eventos & Mentorías',
-                                en: 'Events & Mentorship',
-                                pt: 'Eventos & Mentorias',
-                                id: 'Acara & Mentorship',
-                                ja: 'イベントとメンターシップ'
-                            },
-                            descripcion: {
-                                es: 'Participa en sesiones de networking en vivo, prácticas de pitch, talleres interactivos y charlas dictadas por miembros experimentados.',
-                                en: 'Participate in live networking sessions, pitch practice, interactive technical workshops, and talks by experienced members.',
-                                pt: 'Participe de sessões ao vivo de networking, práticas de pitch, workshops técnicos e palestras de membros experientes.',
-                                id: 'Ikuti sesi networking langsung, latihan pitch, workshop teknis interaktif, dan webinar bersama mentor berpengalaman.',
-                                ja: 'ライブネットワーキング、ピッチ練習、体験型ワークショップ、経験豊富なメンバーによる講演に参加。'
-                            }
-                        }
-                    ];
 
-                    if (grid) {
-                        grid.innerHTML = '';
-                        presentationCards.forEach(card => {
-                            grid.innerHTML += `
-                            <div class="presentation-card">
-                                <div class="presentation-card-icon"><i class="${card.icono || 'ri-star-line'}"></i></div>
-                                <h3 class="presentation-card-title">${getLocalizedString(card.titulo)}</h3>
-                                <p class="presentation-card-text">${getLocalizedString(card.descripcion)}</p>
-                            </div>`;
-                        });
+                    if (typeof window.initPresentationCrystals === 'function') {
+                        try {
+                            window.initPresentationCrystals();
+                        } catch (err) {
+                            console.error('Error inicializando cristales 3D:', err);
+                        }
                     }
                 },
                 'stats-strip': (data, sectionConfig) => {
@@ -3107,9 +3258,23 @@ function getCurrentChicagoTime() {
                     const catalog = await catalogRes.json();
                     availableRegions = catalog.regions || [];
 
-                    if (!availableRegions.find(r => r.id === currentRegion)) {
+                    let regionObj = availableRegions.find(r => r.id === currentRegion);
+                    if (!regionObj) {
                         currentRegion = catalog.defaultRegion || 'latam';
+                        regionObj = availableRegions.find(r => r.id === currentRegion) || availableRegions[0];
                     }
+                    if (regionObj) {
+                        const allowedLangs = regionObj.idiomasDisponibles || [];
+                        if (!currentLanguage || (allowedLangs.length > 0 && !allowedLangs.includes(currentLanguage))) {
+                            currentLanguage = regionObj.idiomaPrincipal || allowedLangs[0] || 'es';
+                        }
+                    }
+
+                    window.currentRegion = currentRegion;
+                    window.currentLanguage = currentLanguage;
+                    document.documentElement.lang = getCurrentLanguage();
+                    localStorage.setItem('wwd_region', currentRegion);
+                    localStorage.setItem('wwd_lang', currentLanguage);
 
                     setupCustomLocaleSelector();
                     updateStaticUiI18n();
@@ -3120,6 +3285,65 @@ function getCurrentChicagoTime() {
                     console.error("Error al inicializar el orquestador CDUI:", error);
                 }
             }
+
+            async function changeLocale(newRegion, newLang, targetPage = null, targetProjectId = null, pushUrl = true) {
+                let regionObj = availableRegions.find(r => r.id === newRegion);
+                if (!regionObj) {
+                    regionObj = availableRegions[0] || { id: 'latam', idiomaPrincipal: 'es', idiomasDisponibles: ['es'] };
+                }
+                const resolvedRegion = regionObj.id;
+                const allowedLangs = regionObj.idiomasDisponibles || [];
+                let resolvedLang = newLang;
+                if (!resolvedLang || (allowedLangs.length > 0 && !allowedLangs.includes(resolvedLang))) {
+                    resolvedLang = regionObj.idiomaPrincipal || allowedLangs[0] || 'es';
+                }
+
+                currentRegion = resolvedRegion;
+                currentLanguage = resolvedLang;
+                window.currentRegion = currentRegion;
+                window.currentLanguage = currentLanguage;
+                document.documentElement.lang = currentLanguage;
+                localStorage.setItem('wwd_region', currentRegion);
+                localStorage.setItem('wwd_lang', currentLanguage);
+
+                const dropdown = document.getElementById('locale-dropdown-menu');
+                const trigger = document.getElementById('locale-dropdown-trigger');
+                if (dropdown) dropdown.classList.remove('open');
+                if (trigger) {
+                    trigger.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+                closeMobileMenu();
+
+                const desiredPage = targetPage || window.currentPageView || 'presentacion';
+                const desiredProject = targetProjectId !== null ? targetProjectId : (desiredPage === 'projects' ? window.currentViewingProjectId : null);
+
+                // Limpiar estado de datos previos para forzar recarga limpia de footer y secciones de la nueva región
+                window._WWD_DATA = {
+                    carrusel: [],
+                    grupos: [],
+                    recursos: [],
+                    admins: [],
+                    colaboradores: [],
+                    eventos: [],
+                    faqs: [],
+                    footer: null
+                };
+
+                setupCustomLocaleSelector();
+                await loadRegionData(currentRegion);
+
+                // Si la página actual (ej. networking) no existe en la nueva región, volver a presentación
+                let finalPage = desiredPage;
+                if (finalPage === 'networking' && !document.getElementById('content-networking')) {
+                    finalPage = 'presentacion';
+                }
+
+                window._initialRoutePageId = finalPage;
+                window._initialRouteProjectId = finalPage === 'projects' ? desiredProject : null;
+                switchPage(finalPage, pushUrl, finalPage === 'projects' ? desiredProject : null);
+            }
+            window.changeLocale = changeLocale;
 
             function setupCustomLocaleSelector() {
                 const trigger = document.getElementById('locale-dropdown-trigger');
@@ -3164,12 +3388,7 @@ function getCurrentChicagoTime() {
                                 if (!r.idiomasDisponibles || !r.idiomasDisponibles.includes(currLang)) {
                                     newLang = r.idiomaPrincipal || (r.idiomasDisponibles && r.idiomasDisponibles[0]) || 'es';
                                 }
-                                localStorage.setItem('wwd_region', newRegion);
-                                localStorage.setItem('wwd_lang', newLang);
-                                const parsed = parseRoutePath(window.location.pathname);
-                                const targetPage = SLUG_TO_PAGE[parsed.pageSlug] || window.currentPageView || 'presentacion';
-                                const newUrl = buildRoutePath(newRegion, newLang, targetPage);
-                                window.location.href = newUrl;
+                                changeLocale(newRegion, newLang, window.currentPageView || 'presentacion', null, true);
                             }
                         });
                         regionsList.appendChild(btn);
@@ -3195,13 +3414,7 @@ function getCurrentChicagoTime() {
                                 if (!r.idiomasDisponibles || !r.idiomasDisponibles.includes(currLang)) {
                                     newLang = r.idiomaPrincipal || (r.idiomasDisponibles && r.idiomasDisponibles[0]) || 'es';
                                 }
-                                localStorage.setItem('wwd_region', newRegion);
-                                localStorage.setItem('wwd_lang', newLang);
-                                closeMobileMenu();
-                                const parsed = parseRoutePath(window.location.pathname);
-                                const targetPage = SLUG_TO_PAGE[parsed.pageSlug] || window.currentPageView || 'presentacion';
-                                const newUrl = buildRoutePath(newRegion, newLang, targetPage);
-                                window.location.href = newUrl;
+                                changeLocale(newRegion, newLang, window.currentPageView || 'presentacion', null, true);
                             }
                         });
                         mobRegionsList.appendChild(btn);
@@ -3226,11 +3439,7 @@ function getCurrentChicagoTime() {
                             `;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    localStorage.setItem('wwd_lang', langCode);
-                                    const parsed = parseRoutePath(window.location.pathname);
-                                    const targetPage = SLUG_TO_PAGE[parsed.pageSlug] || window.currentPageView || 'presentacion';
-                                    const newUrl = buildRoutePath(currentRegion, langCode, targetPage);
-                                    window.location.href = newUrl;
+                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', window.currentViewingProjectId || null, true);
                                 }
                             });
                             languagesList.appendChild(btn);
@@ -3253,12 +3462,7 @@ function getCurrentChicagoTime() {
                             btn.innerHTML = `<span>${langNames[langCode] || langCode}</span>`;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    localStorage.setItem('wwd_lang', langCode);
-                                    closeMobileMenu();
-                                    const parsed = parseRoutePath(window.location.pathname);
-                                    const targetPage = SLUG_TO_PAGE[parsed.pageSlug] || window.currentPageView || 'presentacion';
-                                    const newUrl = buildRoutePath(currentRegion, langCode, targetPage);
-                                    window.location.href = newUrl;
+                                    changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', window.currentViewingProjectId || null, true);
                                 }
                             });
                             mobLanguagesList.appendChild(btn);
@@ -3440,7 +3644,9 @@ function getCurrentChicagoTime() {
         // ========================================================
         // ASISTENTE DE CHAT CON IA (Byte — Streaming & ChatGPT UI)
         // ========================================================
-        const OPENROUTER_API_KEY = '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';
+        // IMPORTANTE: Nunca exponer API keys en el frontend. Configura un endpoint proxy
+        // (por ejemplo, Cloudflare Worker o Supabase Edge Function) en window.WWD_AI_PROXY_URL.
+        const AI_PROXY_URL = window.WWD_AI_PROXY_URL || '';
         const OPENROUTER_MODELS = [
             'minimax/minimax-m3:free',
             'nvidia/nemotron-3.5-lightning:free',
@@ -4026,12 +4232,12 @@ BASE DE DATOS OFICIAL DE WORLD WIDE DEV'S:
         }
 
         async function streamFromOpenRouter(model, messagesPayload, signal, onChunk) {
-            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            if (!AI_PROXY_URL) {
+                throw new Error('El endpoint del asistente IA (window.WWD_AI_PROXY_URL) no está configurado.');
+            }
+            const response = await fetch(AI_PROXY_URL, {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-                    'HTTP-Referer': window.location.origin || 'https://worldwidedevs.com',
-                    'X-Title': 'World Wide Devs Byte Mini AI',
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({

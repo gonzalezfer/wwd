@@ -1,6 +1,31 @@
 [
   {
     "tipo": "imagen",
+    "archivo": "/img/3_aniversario_2027.jpg",
+    "titulo": {
+      "es": "3° Aniversario de<br>World Wide Dev's",
+      "en": "3rd Anniversary of<br>World Wide Dev's",
+      "pt": "3º Aniversário do<br>World Wide Dev's"
+    },
+    "descripcion": {
+      "es": "Celebramos 3 años construyendo comunidad, compartiendo código y creciendo juntos entre desarrolladores. ¡Únete y forma parte de lo que viene!",
+      "en": "Celebrating 3 years of building community, sharing code, and growing together as developers. Join us and be part of what comes next!",
+      "pt": "Celebramos 3 anos construindo comunidade, compartilhando código e crescendo juntos entre desenvolvedores. Junte-se a nós e faça parte do que vem por aí!"
+    },
+    "botones": [
+      {
+        "texto": {
+          "es": "Unirse a la comunidad",
+          "en": "Join the community",
+          "pt": "Juntar-se à comunidade"
+        },
+        "link": "https://chat.whatsapp.com/JW3FVJ8t2FW43bP7xVQpAo",
+        "externo": true
+      }
+    ]
+  },
+  {
+    "tipo": "imagen",
     "archivo": "/img/networking_ad.png",
     "titulo": {
       "es": "Networking Sesión #2<br>¡Inscríbete hoy!",

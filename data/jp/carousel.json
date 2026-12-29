@@ -28,6 +28,31 @@
   },
   {
     "tipo": "imagen",
+    "archivo": "/img/3_aniversario_2027.jpg",
+    "titulo": {
+      "ja": "World Wide Dev's<br>3周年記念",
+      "en": "3rd Anniversary of<br>World Wide Dev's",
+      "es": "3° Aniversario de<br>World Wide Dev's"
+    },
+    "descripcion": {
+      "ja": "開発者同士で学び、コードを共有し、共に成長してきた3年間を祝います。ぜひコミュニティに参加して次のステージへ一緒に進みましょう。",
+      "en": "Celebrating 3 years of building community, sharing code, and growing together as developers. Join us and be part of what comes next!",
+      "es": "Celebramos 3 años construyendo comunidad, compartiendo código y creciendo juntos entre desarrolladores. ¡Únete y forma parte de lo que viene!"
+    },
+    "botones": [
+      {
+        "texto": {
+          "ja": "コミュニティに参加",
+          "en": "Join the community",
+          "es": "Unirse a la comunidad"
+        },
+        "link": "https://chat.whatsapp.com/JW3FVJ8t2FW43bP7xVQpAo",
+        "externo": true
+      }
+    ]
+  },
+  {
+    "tipo": "imagen",
     "archivo": "https://images.pexels.com/photos/6804068/pexels-photo-6804068.jpeg?auto=compress&cs=tinysrgb&w=1260",
     "titulo": {
       "ja": "コードを極めよう。<br>コミュニティで共に学ぶ。",

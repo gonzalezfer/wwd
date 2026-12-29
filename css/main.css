@@ -4443,6 +4443,20 @@
             border-color: transparent;
         }
 
+        .admin-card.has-frame.is-expanded {
+            border-color: transparent !important;
+        }
+
+        .admin-card.has-frame .admin-info {
+            padding: 48px 34px 32px 34px;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .admin-card.has-frame.is-expanded .admin-info {
+            padding: 32px 36px;
+            border-radius: inherit;
+        }
+
         .admin-card-frame {
             position: absolute;
             top: -6.4103%;

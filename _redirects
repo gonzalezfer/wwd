@@ -1,3 +1,0 @@
-# SPA Fallback: Redirigir todas las rutas al index.html
-# Los archivos estáticos (data/, img/, etc.) se sirven directamente
-/*    /index.html   200

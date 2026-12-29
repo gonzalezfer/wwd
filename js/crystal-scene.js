@@ -37,8 +37,15 @@ let pointerY = 0;
 let targetPointerX = 0;
 let targetPointerY = 0;
 
-function getTargetPixelRatio() {
-    return Math.min(window.devicePixelRatio || 1, 3);
+function getTargetPixelRatio(width = window.innerWidth || 1280, height = window.innerHeight || 720) {
+    const dpr = window.devicePixelRatio || 1;
+    const isMobile = width <= 768;
+    // Cap internal WebGL buffer near ~720p on mobile and ~1080p on desktop
+    const maxPixels = isMobile ? (1280 * 720) : (1920 * 1080);
+    const maxDpr = isMobile ? 1.5 : 2;
+    const basePixels = Math.max(1, width * height);
+    const budgetDpr = Math.sqrt(maxPixels / basePixels);
+    return Math.max(0.75, Math.min(dpr, maxDpr, budgetDpr));
 }
 
 function createVioletStudioEnv(webglRenderer) {
@@ -228,13 +235,15 @@ function cleaveDigit7(pts) {
         .filter((p) => p.length >= 3 && Math.abs(polygonArea(p)) > 0.002);
 }
 
+const IS_MOBILE_DEVICE = typeof window !== 'undefined' && (window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+
 const EXTRUDE_OPTIONS = {
     depth: 0.34,
     bevelEnabled: true,
     bevelThickness: 0.068,
     bevelSize: 0.016,
-    bevelSegments: 2,
-    curveSegments: 10
+    bevelSegments: IS_MOBILE_DEVICE ? 1 : 2,
+    curveSegments: IS_MOBILE_DEVICE ? 6 : 10
 };
 
 function makeSharedPhysicalProps(tintHex) {
@@ -530,7 +539,7 @@ function resizeRenderer() {
 
     const width = Math.max(1, canvas.clientWidth || section.clientWidth || window.innerWidth);
     const height = Math.max(1, canvas.clientHeight || window.innerHeight);
-    renderer.setPixelRatio(getTargetPixelRatio());
+    renderer.setPixelRatio(getTargetPixelRatio(width, height));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -686,7 +695,7 @@ function initPresentationCrystals() {
         return;
     }
 
-    renderer.setPixelRatio(getTargetPixelRatio());
+    renderer.setPixelRatio(getTargetPixelRatio(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;
 

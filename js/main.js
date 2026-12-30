@@ -4433,7 +4433,8 @@ function getCurrentChicagoTime() {
 
                     for (const section of config.sections) {
                         const renderer = SECTION_RENDERERS[section.type];
-                        if (renderer) {
+                        if (!renderer) continue;
+                        try {
                             if (section.dataFile) {
                                 const dataRes = await fetch(`/data/${regionId}/${section.dataFile}?t=${new Date().getTime()}`);
                                 if (dataRes.ok) {
@@ -4448,6 +4449,8 @@ function getCurrentChicagoTime() {
                             } else {
                                 renderer([], section);
                             }
+                        } catch (secError) {
+                            console.error(`Error cargando sección ${section.id || section.type}:`, secError);
                         }
                     }
 
@@ -4464,8 +4467,9 @@ function getCurrentChicagoTime() {
                         }
                     } catch (e) { }
 
-                    // Cargar footer de la región correspondiente si no se procesó en config.sections
-                    if (!window._WWD_DATA || !window._WWD_DATA.footer) {
+                    // Garantizar que el footer siempre se cargue y renderice
+                    const footerElCheck = document.getElementById('site-footer');
+                    if (!window._WWD_DATA || !window._WWD_DATA.footer || (footerElCheck && !footerElCheck.innerHTML.trim())) {
                         try {
                             const footRes = await fetch(`/data/${regionId}/footer.json?t=${new Date().getTime()}`);
                             if (footRes.ok) {
@@ -4473,7 +4477,9 @@ function getCurrentChicagoTime() {
                                 if (window._WWD_DATA) window._WWD_DATA.footer = footData;
                                 renderFooter(footData);
                             }
-                        } catch (e) { }
+                        } catch (e) {
+                            console.error('Error cargando footer.json:', e);
+                        }
                     }
 
                     updateStaticUiI18n();

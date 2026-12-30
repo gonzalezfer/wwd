@@ -5011,6 +5011,15 @@
             flex-shrink: 0;
         }
 
+        .event-status-dot.is-live {
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+        }
+
+        .event-card-meta-inline.is-live {
+            color: #E4E4E7;
+        }
+
         .event-detail-status-line {
             display: inline-flex;
             align-items: center;
@@ -5020,6 +5029,146 @@
             font-weight: 400;
             color: rgba(255, 255, 255, 0.56);
             letter-spacing: 0.01em;
+        }
+
+        /* Upcoming Scheduled Video Calls / Live Classes */
+        .event-schedule-block {
+            padding-top: 40px;
+        }
+
+        .event-schedule-heading {
+            font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+            font-weight: 500;
+            letter-spacing: -0.025em;
+            color: #FFFFFF;
+            margin: 0 0 20px;
+        }
+
+        .event-schedule-list {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .event-schedule-row {
+            display: grid;
+            grid-template-columns: minmax(200px, auto) minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 24px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .event-schedule-when {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .event-schedule-date {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            letter-spacing: -0.01em;
+        }
+
+        .event-schedule-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .event-schedule-time {
+            font-size: 0.82rem;
+            color: #8E8E98;
+        }
+
+        .event-schedule-info {
+            min-width: 0;
+        }
+
+        .event-schedule-title {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 500;
+            line-height: 1.35;
+            color: #FFFFFF;
+            letter-spacing: -0.015em;
+        }
+
+        .event-schedule-sub {
+            margin: 4px 0 0;
+            font-size: 0.84rem;
+            color: #8E8E98;
+        }
+
+        .event-schedule-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .event-schedule-btn-join,
+        .event-schedule-btn-cal {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .event-schedule-btn-join {
+            background: #FFFFFF;
+            color: #000000;
+            border: 1px solid #FFFFFF;
+        }
+
+        .event-schedule-btn-join:hover {
+            background: #E4E4E7;
+            border-color: #E4E4E7;
+            color: #000000;
+        }
+
+        .event-schedule-btn-cal {
+            background: transparent;
+            color: #D4D4D8;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .event-schedule-btn-cal:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.36);
+            color: #FFFFFF;
+        }
+
+        .event-schedule-btn-ics {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: transparent;
+            color: #A1A1AA;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .event-schedule-btn-ics:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.36);
+            color: #FFFFFF;
         }
 
         /* ==============================================================
@@ -5569,6 +5718,19 @@
             .event-detail-btn-secondary {
                 flex: 1 1 auto;
                 justify-content: center;
+            }
+
+            .event-schedule-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 18px 0;
+            }
+
+            .event-schedule-when {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
             }
 
             .event-recordings-header {

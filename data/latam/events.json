@@ -1,33 +1,19 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'estado' acepta 'en_curso', 'proximo', 'recurrente' o 'finalizado' (si se omite, se calcula con las fechas). 'proxima_fecha', 'fecha_fin' y 'frecuencia' son opcionales. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'.",
+    "_comentario": "PLANTILLA DE EVENTO: Mantener 'visible': false. Usa 'sesiones' tanto para videollamadas programadas (con 'fecha' ISO + zona horaria, 'duracion_min', 'plataforma', 'enlace_llamada', 'ponente') como para grabaciones pasadas (con 'seccion' ej. Enero/Febrero, 'portada', 'duracion', 'grabacion', 'descarga'). Cuando una sesión futura termine, solo agrégale 'grabacion' y bajará automáticamente al bloque de Grabaciones.",
     "visible": false,
     "id": "evento-ejemplo",
-    "tipo": "curso",
-    "estado": "en_curso",
-    "frecuencia": {
-      "es": "Mensual",
-      "en": "Monthly",
-      "pt": "Mensal"
-    },
+    "ponente": "Anfitrión opcional",
     "titulo": {
-      "es": "Nombre del Evento o Curso (Plantilla)",
-      "en": "Example Event or Course (Template)",
-      "pt": "Título do Evento ou Curso (Modelo)"
+      "es": "Nombre del Evento (Plantilla)",
+      "en": "Example Event (Template)",
+      "pt": "Nome do Evento (Modelo)"
     },
     "descripcion": {
-      "es": "Descripción breve del evento o curso.",
-      "en": "Brief description of the event or course.",
-      "pt": "Breve descrição do evento ou curso."
+      "es": "Descripción breve del evento.",
+      "en": "Brief description of the event.",
+      "pt": "Breve descrição do evento."
     },
-    "descripcion_completa": {
-      "es": "Descripción opcional extendida (si se omite, se usa 'descripcion').",
-      "en": "Optional extended description (falls back to 'descripcion').",
-      "pt": "Descrição estendida opcional (usa 'descripcion' se omitida)."
-    },
-    "fecha_inicio": "2026-12-31T18:00:00",
-    "proxima_fecha": "2027-01-20T18:00:00",
-    "fecha_fin": "",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
     "link": "https://chat.whatsapp.com/ejemplo-evento",
@@ -42,46 +28,56 @@
         "tipo": "primario"
       }
     ],
-    "secciones": [
+    "sesiones": [
       {
+        "seccion": {
+          "es": "Marzo",
+          "en": "March",
+          "pt": "Março"
+        },
         "titulo": {
+          "es": "Sesión #3 — Videollamada en vivo",
+          "en": "Session #3 — Live video call",
+          "pt": "Sessão #3 — Videochamada ao vivo"
+        },
+        "fecha": "2027-03-14T19:00:00-05:00",
+        "duracion_min": 60,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://meet.google.com/",
+        "ponente": "Nombre del Ponente"
+      },
+      {
+        "seccion": {
           "es": "Enero",
           "en": "January",
           "pt": "Janeiro"
         },
-        "grabaciones": [
-          {
-            "titulo": {
-              "es": "Sesión #1",
-              "en": "Session #1",
-              "pt": "Sessão #1"
-            },
-            "portada": "/img/networking_ad.png",
-            "fecha": "2027-01-10",
-            "duracion": "55 min",
-            "enlace": "https://drive.google.com/",
-            "enlace_descarga": "https://drive.google.com/"
-          }
-        ]
+        "titulo": {
+          "es": "Sesión #1 — Grabación",
+          "en": "Session #1 — Recording",
+          "pt": "Sessão #1 — Gravação"
+        },
+        "fecha": "2027-01-10T19:00:00-05:00",
+        "duracion": "55 min",
+        "portada": "/img/networking_ad.png",
+        "ponente": "Nombre del Ponente",
+        "grabacion": "https://drive.google.com/",
+        "descarga": "https://drive.google.com/"
       }
     ]
   },
   {
     "id": "networking",
-    "tipo": "evento",
-    "estado": "en_curso",
     "titulo": {
-      "es": "Networking Sesión #2",
-      "en": "Networking Session #2",
-      "pt": "Sessão de Networking #2"
+      "es": "Networking",
+      "en": "Networking",
+      "pt": "Networking"
     },
     "descripcion": {
       "es": "Presenta tu proyecto ante la comunidad, practica tu pitch y recibe feedback constructivo de desarrolladores de Latinoamérica.",
       "en": "Present your project to the community, practice your pitch, and get constructive feedback from LATAM developers.",
       "pt": "Apresente seu projeto para a comunidade, pratique seu pitch e receba feedback construtivo de desenvolvedores da América Latina."
     },
-    "fecha_inicio": "2026-09-13T18:00:00",
-    "proxima_fecha": "",
     "imagen": "/img/networking_ad.png",
     "color": "#010023",
     "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
@@ -105,51 +101,42 @@
         "tipo": "secundario"
       }
     ],
-    "secciones": [
+    "sesiones": [
       {
-        "titulo": {
+        "seccion": {
           "es": "Enero",
           "en": "January",
           "pt": "Janeiro"
         },
-        "grabaciones": [
-          {
-            "titulo": {
-              "es": "Networking Sesión #1",
-              "en": "Networking Session #1",
-              "pt": "Networking Sessão #1"
-            },
-            "portada": "/img/networking_ad.png",
-            "duracion": "58 min",
-            "enlace": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
-            "enlace_descarga": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
-          }
-        ]
+        "titulo": {
+          "es": "Networking Sesión #1",
+          "en": "Networking Session #1",
+          "pt": "Networking Sessão #1"
+        },
+        "portada": "/img/networking_ad.png",
+        "duracion": "58 min",
+        "grabacion": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+        "descarga": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
       },
       {
-        "titulo": {
+        "seccion": {
           "es": "Febrero",
           "en": "February",
           "pt": "Fevereiro"
         },
-        "grabaciones": [
-          {
-            "titulo": {
-              "es": "Networking Sesión #2",
-              "en": "Networking Session #2",
-              "pt": "Networking Sessão #2"
-            },
-            "portada": "/img/desarrolladores_latam.jpg",
-            "duracion": "1 h 05 min",
-            "enlace": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
-          }
-        ]
+        "titulo": {
+          "es": "Networking Sesión #2",
+          "en": "Networking Session #2",
+          "pt": "Networking Sessão #2"
+        },
+        "portada": "/img/desarrolladores_latam.jpg",
+        "duracion": "1 h 05 min",
+        "grabacion": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
       }
     ]
   },
   {
     "id": "3-aniversario",
-    "tipo": "evento",
     "titulo": {
       "es": "3° Aniversario",
       "en": "3rd Anniversary",
@@ -160,9 +147,21 @@
       "en": "Celebrating 3 years of community! Join this special event filled with talks, activities, prizes, and surprises for all developers.",
       "pt": "Comemoramos 3 anos de comunidade! Junte-se a este evento especial repleto de palestras, dinâmicas, prêmios e surpresas para todos os desenvolvedores."
     },
-    "fecha_inicio": "2027-01-03T06:00:00",
     "imagen": "/img/3_aniversario_ad.png",
     "color": "#033246",
-    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+    "sesiones": [
+      {
+        "titulo": {
+          "es": "Transmisión especial 3° Aniversario",
+          "en": "3rd Anniversary Special Stream",
+          "pt": "Transmissão especial 3º Aniversário"
+        },
+        "fecha": "2027-01-03T18:00:00-06:00",
+        "duracion_min": 120,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+      }
+    ]
   }
 ]

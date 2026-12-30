@@ -1,52 +1,42 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'estado' acepta 'en_curso', 'proximo', 'recurrente' o 'finalizado'. 'proxima_fecha', 'fecha_fin' y 'frecuencia' son opcionales. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'.",
+    "_comentario": "EVENT TEMPLATE: Keep 'visible': false. Use 'sesiones' for scheduled video calls ('fecha' ISO with offset, 'duracion_min', 'plataforma', 'enlace_llamada', 'ponente') and past recordings ('seccion', 'portada', 'duracion', 'grabacion', 'descarga').",
     "visible": false,
     "id": "example-event",
-    "tipo": "curso",
-    "estado": "en_curso",
     "titulo": {
-      "ja": "イベント・コース名の例 (テンプレート)",
-      "en": "Example Event or Course (Template)",
-      "es": "Nombre del Evento o Curso (Plantilla)"
+      "ja": "イベントの例 (テンプレート)",
+      "en": "Example Event (Template)",
+      "es": "Nombre del Evento (Plantilla)"
     },
     "descripcion": {
-      "ja": "イベントやコースの簡潔な説明。",
-      "en": "Brief description of the event or course.",
-      "es": "Descripción breve del evento o curso."
+      "ja": "イベントの簡潔な説明。",
+      "en": "Brief description of the event.",
+      "es": "Descripción breve del evento."
     },
-    "fecha_inicio": "2026-12-31T18:00:00",
-    "proxima_fecha": "",
-    "fecha_fin": "",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
     "link": "https://chat.whatsapp.com/ejemplo-evento",
-    "secciones": [
+    "sesiones": [
       {
-        "titulo": {
+        "seccion": {
           "ja": "1月",
           "en": "January",
           "es": "Enero"
         },
-        "grabaciones": [
-          {
-            "titulo": {
-              "ja": "セッション #1",
-              "en": "Session #1",
-              "es": "Sesión #1"
-            },
-            "portada": "/img/networking_ad.png",
-            "duracion": "55 min",
-            "enlace": "https://drive.google.com/",
-            "enlace_descarga": "https://drive.google.com/"
-          }
-        ]
+        "titulo": {
+          "ja": "セッション #1",
+          "en": "Session #1",
+          "es": "Sesión #1"
+        },
+        "fecha": "2027-01-18T20:00:00+09:00",
+        "duracion_min": 60,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://meet.google.com/"
       }
     ]
   },
   {
     "id": "3-aniversario",
-    "tipo": "evento",
     "titulo": {
       "ja": "コミュニティ第3回記念アニバーサリー",
       "en": "3rd Community Anniversary",
@@ -57,9 +47,21 @@
       "en": "Celebrating 3 years of community! Join this special event filled with tech talks, fun activities, prizes, and surprises for all developers.",
       "es": "¡Celebramos 3 años de comunidad! Únete a este evento especial lleno de charlas, dinámicas, premios y sorpresas para todos los desarrolladores."
     },
-    "fecha_inicio": "2027-01-03T06:00:00",
     "imagen": "/img/3_aniversario_ad.png",
     "color": "#033246",
-    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+    "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",
+    "sesiones": [
+      {
+        "titulo": {
+          "ja": "3周年記念ライブ配信",
+          "en": "3rd Anniversary Special Stream",
+          "es": "Transmisión especial 3° Aniversario"
+        },
+        "fecha": "2027-01-03T18:00:00-06:00",
+        "duracion_min": 120,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS"
+      }
+    ]
   }
 ]

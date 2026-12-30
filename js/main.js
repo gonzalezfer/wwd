@@ -908,7 +908,7 @@ function getCurrentChicagoTime() {
         // === ROUTING: Rutas con región e idioma ===
         // Formato: /{region}/{lang}/{page}
         // Ejemplo: /latam/es/grupos, /jp/en/proyectos
-        const VALID_PAGES = ['presentacion', 'grupos', 'projects', 'eventos', 'equipo', 'faqs', 'networking', 'explorar'];
+        const VALID_PAGES = ['presentacion', 'grupos', 'projects', 'eventos', 'cursos', 'equipo', 'faqs', 'networking', 'explorar'];
 
         // Mapeo de slugs localizados por idioma
         const PAGE_SLUGS_BY_LANG = {
@@ -917,6 +917,7 @@ function getCurrentChicagoTime() {
                 'grupos': 'grupos',
                 'projects': 'proyectos',
                 'eventos': 'eventos',
+                'cursos': 'cursos',
                 'equipo': 'equipo',
                 'faqs': 'faqs',
                 'networking': 'networking',
@@ -927,6 +928,7 @@ function getCurrentChicagoTime() {
                 'grupos': 'groups',
                 'projects': 'projects',
                 'eventos': 'events',
+                'cursos': 'courses',
                 'equipo': 'team',
                 'faqs': 'faqs',
                 'networking': 'networking',
@@ -937,6 +939,7 @@ function getCurrentChicagoTime() {
                 'grupos': 'grupos',
                 'projects': 'projetos',
                 'eventos': 'eventos',
+                'cursos': 'cursos',
                 'equipo': 'equipe',
                 'faqs': 'faqs',
                 'networking': 'networking',
@@ -947,6 +950,7 @@ function getCurrentChicagoTime() {
                 'grupos': 'grup',
                 'projects': 'proyek',
                 'eventos': 'acara',
+                'cursos': 'kursus',
                 'equipo': 'tim',
                 'faqs': 'faq',
                 'networking': 'networking',
@@ -957,6 +961,7 @@ function getCurrentChicagoTime() {
                 'grupos': 'groups',
                 'projects': 'projects',
                 'eventos': 'events',
+                'cursos': 'courses',
                 'equipo': 'team',
                 'faqs': 'faqs',
                 'networking': 'networking',
@@ -969,6 +974,7 @@ function getCurrentChicagoTime() {
             'grupos': 'grupos',
             'projects': 'proyectos',
             'eventos': 'eventos',
+            'cursos': 'cursos',
             'equipo': 'equipo',
             'faqs': 'faqs',
             'networking': 'networking',
@@ -995,6 +1001,10 @@ function getCurrentChicagoTime() {
             'events': 'eventos',
             'acara': 'eventos',
 
+            'cursos': 'cursos',
+            'courses': 'cursos',
+            'kursus': 'cursos',
+
             'equipo': 'equipo',
             'team': 'equipo',
             'equipe': 'equipo',
@@ -1014,7 +1024,7 @@ function getCurrentChicagoTime() {
             const langSlugs = PAGE_SLUGS_BY_LANG[langKey] || PAGE_SLUGS_BY_LANG['es'];
             const slug = (langSlugs && langSlugs[pageId] !== undefined) ? langSlugs[pageId] : (PAGE_TO_SLUG[pageId] || '');
             if (!slug) return "/" + region + "/" + langKey;
-            if ((pageId === 'projects' || pageId === 'eventos') && detailId) {
+            if ((pageId === 'projects' || pageId === 'eventos' || pageId === 'cursos') && detailId) {
                 return "/" + region + "/" + langKey + "/" + slug + "/" + detailId;
             }
             return "/" + region + "/" + langKey + "/" + slug;
@@ -1036,7 +1046,15 @@ function getCurrentChicagoTime() {
             const newPath = buildRoutePath(region, lang, pageId, detailId);
             if (window.location.pathname !== newPath) {
                 try {
-                    history.pushState({ pageId, region, lang, projectId: pageId === 'projects' ? detailId : null, eventId: pageId === 'eventos' ? detailId : null, detailId }, '', newPath);
+                    history.pushState({
+                        pageId,
+                        region,
+                        lang,
+                        projectId: pageId === 'projects' ? detailId : null,
+                        eventId: pageId === 'eventos' ? detailId : null,
+                        courseId: pageId === 'cursos' ? detailId : null,
+                        detailId
+                    }, '', newPath);
                 } catch (e) { }
             }
         }
@@ -1062,10 +1080,11 @@ function getCurrentChicagoTime() {
             }
             if (activeMobLink) activeMobLink.classList.add('active');
 
-            // Detalle de proyecto o detalle de evento
+            // Detalle de proyecto, evento o curso
             if (pageId === 'projects' && detailId) {
                 window.currentViewingProjectId = detailId;
                 window.currentViewingEventId = null;
+                window.currentViewingCourseId = null;
                 if (typeof renderProyectoDetalleById === 'function') {
                     renderProyectoDetalleById(detailId);
                 }
@@ -1076,11 +1095,23 @@ function getCurrentChicagoTime() {
             if (pageId === 'eventos' && detailId) {
                 window.currentViewingEventId = detailId;
                 window.currentViewingProjectId = null;
+                window.currentViewingCourseId = null;
                 if (typeof renderEventoDetalleById === 'function') {
                     renderEventoDetalleById(detailId);
                 }
             } else if (pageId === 'eventos') {
                 window.currentViewingEventId = null;
+            }
+
+            if (pageId === 'cursos' && detailId) {
+                window.currentViewingCourseId = detailId;
+                window.currentViewingProjectId = null;
+                window.currentViewingEventId = null;
+                if (typeof renderCursoDetalleById === 'function') {
+                    renderCursoDetalleById(detailId);
+                }
+            } else if (pageId === 'cursos') {
+                window.currentViewingCourseId = null;
             }
 
             // Mapeo de secciones visibles según la página seleccionada
@@ -1089,10 +1120,11 @@ function getCurrentChicagoTime() {
                 'grupos': ['content-grupos'],
                 'projects': (pageId === 'projects' && detailId) ? ['content-proyecto-detalle'] : ['content-proyectos'],
                 'eventos': (pageId === 'eventos' && detailId) ? ['content-evento-detalle'] : ['content-eventos'],
+                'cursos': (pageId === 'cursos' && detailId) ? ['content-curso-detalle'] : ['content-cursos'],
                 'equipo': ['content-admins', 'content-colaboradores'],
                 'faqs': ['content-faqs'],
                 'networking': ['content-networking'],
-                'explorar': ['hero-slider', 'presentacion', 'stats', 'content-grupos', 'content-proyectos', 'content-eventos', 'content-admins', 'content-colaboradores', 'content-faqs', 'content-networking']
+                'explorar': ['hero-slider', 'presentacion', 'stats', 'content-grupos', 'content-proyectos', 'content-eventos', 'content-cursos', 'content-admins', 'content-colaboradores', 'content-faqs', 'content-networking']
             };
 
             const visibleSections = sectionMap[pageId] || sectionMap['presentacion'];
@@ -1155,7 +1187,7 @@ function getCurrentChicagoTime() {
         }
         window.backToProjectsList = backToProjectsList;
 
-        // Abrir detalle de evento / curso
+        // Abrir detalle de evento
         function openEventDetail(eventId, pushState = true) {
             switchPage('eventos', pushState, eventId);
         }
@@ -1167,13 +1199,26 @@ function getCurrentChicagoTime() {
         }
         window.backToEventsList = backToEventsList;
 
+        // Abrir detalle de curso
+        function openCourseDetail(courseId, pushState = true) {
+            switchPage('cursos', pushState, courseId);
+        }
+        window.openCourseDetail = openCourseDetail;
+
+        // Volver a la lista de cursos
+        function backToCoursesList(pushState = true) {
+            switchPage('cursos', pushState, null);
+        }
+        window.backToCoursesList = backToCoursesList;
+
         // === ROUTING: Navegar al presionar atrás/adelante en el navegador ===
         window.addEventListener('popstate', (e) => {
             const parsed = parseRoutePath(window.location.pathname);
             const targetRegion = (e.state && e.state.region) || parsed.region || window.currentRegion || 'latam';
             const targetLang = (e.state && e.state.lang) || parsed.lang || (typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es');
             const pageId = (e.state && e.state.pageId) || SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
-            const detailId = (e.state && (e.state.detailId || e.state.projectId || e.state.eventId)) || ((pageId === 'projects' || pageId === 'eventos') ? parsed.subSlug : null);
+            const detailId = (e.state && (e.state.detailId || e.state.projectId || e.state.eventId || e.state.courseId))
+                || ((pageId === 'projects' || pageId === 'eventos' || pageId === 'cursos') ? parsed.subSlug : null);
 
             const activeRegion = window.currentRegion || 'latam';
             const activeLang = typeof window.getCurrentLanguage === 'function' ? window.getCurrentLanguage() : 'es';
@@ -1189,13 +1234,14 @@ function getCurrentChicagoTime() {
         function getInitialStateFromUrl() {
             const parsed = parseRoutePath(window.location.pathname);
             const pageId = SLUG_TO_PAGE[parsed.pageSlug] || 'presentacion';
-            const detailId = (pageId === 'projects' || pageId === 'eventos') ? parsed.subSlug : null;
+            const detailId = (pageId === 'projects' || pageId === 'eventos' || pageId === 'cursos') ? parsed.subSlug : null;
             return {
                 region: parsed.region || null,
                 lang: parsed.lang || null,
                 pageId: pageId,
                 projectId: pageId === 'projects' ? detailId : null,
                 eventId: pageId === 'eventos' ? detailId : null,
+                courseId: pageId === 'cursos' ? detailId : null,
                 detailId: detailId
             };
         }
@@ -1203,6 +1249,7 @@ function getCurrentChicagoTime() {
         window._initialRoutePageId = window._initialRouteState ? window._initialRouteState.pageId : 'presentacion';
         window._initialRouteProjectId = window._initialRouteState ? window._initialRouteState.projectId : null;
         window._initialRouteEventId = window._initialRouteState ? window._initialRouteState.eventId : null;
+        window._initialRouteCourseId = window._initialRouteState ? window._initialRouteState.courseId : null;
 
         function toggleMobileMenu() {
             const panel = document.getElementById('mobile-nav-panel');
@@ -1425,10 +1472,15 @@ function getCurrentChicagoTime() {
 
         function applyPageVisibility() {
             if (typeof window.switchPage === 'function') {
-                const targetPage = window._initialRoutePageId || window.currentPageView || 'presentacion';
+                let targetPage = window._initialRoutePageId || window.currentPageView || 'presentacion';
+                if (targetPage === 'cursos' && !document.getElementById('content-cursos')) {
+                    targetPage = 'presentacion';
+                }
                 const targetDetailId = (targetPage === 'projects')
                     ? window._initialRouteProjectId
-                    : ((targetPage === 'eventos') ? window._initialRouteEventId : null);
+                    : (targetPage === 'eventos'
+                        ? window._initialRouteEventId
+                        : (targetPage === 'cursos' ? window._initialRouteCourseId : null));
                 window.switchPage(targetPage, false, targetDetailId);
             }
         }
@@ -1578,6 +1630,11 @@ function getCurrentChicagoTime() {
 
                 window._WWD_CONFIG.sections.forEach(sec => {
                     if (sec.showInNav && sec.navLabel) {
+                        if (sec.hideNavWhenEmpty && sec.dataFile) {
+                            const dataKey = sec.dataFile.replace('.json', '');
+                            const items = window._WWD_DATA && window._WWD_DATA[dataKey];
+                            if (!Array.isArray(items) || items.length === 0) return;
+                        }
                         const labelText = getLocalizedString(sec.navLabel) || sec.id;
                         
                         // Desktop button
@@ -1946,191 +2003,297 @@ function getCurrentChicagoTime() {
                 }
             }
 
-            // === LOAD EVENTOS ===
-            function slugifyEventId(text) {
+            // === LOAD EVENTOS & CURSOS (MOTOR UNIFICADO DE SESIONES) ===
+            window._SCHEDULED_SESSIONS_REGISTRY = window._SCHEDULED_SESSIONS_REGISTRY || {};
+
+            function slugifyActivityId(text, fallback = 'evento') {
                 return String(text || '')
                     .normalize('NFD')
                     .replace(/[\u0300-\u036f]/g, '')
                     .toLowerCase()
                     .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-+|-+$/g, '') || 'evento';
+                    .replace(/^-+|-+$/g, '') || fallback;
             }
 
-            function getEventId(evento) {
-                if (!evento) return '';
-                if (evento.id && typeof evento.id === 'string' && evento.id.trim()) {
-                    return evento.id.trim();
+            function getActivityId(item, fallback = 'evento') {
+                if (!item) return '';
+                if (item.id && typeof item.id === 'string' && item.id.trim()) {
+                    return item.id.trim();
                 }
-                const title = getLocalizedString(evento.titulo) || '';
-                return slugifyEventId(title);
+                const title = getLocalizedString(item.titulo) || '';
+                return slugifyActivityId(title, fallback);
             }
 
-            function getEventTypeKey(evento) {
-                if (!evento || !evento.tipo) return 'evento';
-                if (typeof evento.tipo === 'string') return evento.tipo.trim().toLowerCase() || 'evento';
-                const loc = getLocalizedString(evento.tipo);
-                return slugifyEventId(loc || 'evento');
-            }
-
-            function getEventTypeLabel(tipo) {
-                if (!tipo) return getUiText('eventTypeEvent') || 'Evento';
-                if (typeof tipo === 'object') {
-                    return getLocalizedString(tipo) || getUiText('eventTypeEvent') || 'Evento';
-                }
-                const key = String(tipo).trim().toLowerCase();
-                if (key === 'evento' || key === 'event') return getUiText('eventTypeEvent') || 'Evento';
-                if (key === 'curso' || key === 'course') return getUiText('eventTypeCourse') || 'Curso';
-                if (key === 'taller' || key === 'workshop') return getUiText('eventTypeWorkshop') || 'Taller';
-                if (key === 'charla' || key === 'talk') return getUiText('eventTypeTalk') || 'Charla';
-                return tipo.charAt(0).toUpperCase() + tipo.slice(1);
-            }
-
-            function getEventVisibleSections(evento) {
-                const rawSections = (evento && (evento.secciones || evento.grupos)) || [];
-                if (!Array.isArray(rawSections)) return [];
-                return rawSections
-                    .filter(isItemVisible)
-                    .map((sec, idx) => {
-                        const rawRecs = sec.grabaciones || sec.videos || sec.enlaces || sec.sesiones || [];
-                        const recs = Array.isArray(rawRecs) ? rawRecs.filter(isItemVisible) : [];
-                        return {
-                            key: `sec-${idx}`,
-                            titulo: getLocalizedString(sec.titulo || sec.nombre) || `Sección ${idx + 1}`,
-                            descripcion: getLocalizedString(sec.descripcion) || '',
-                            grabaciones: recs
-                        };
-                    });
-            }
-
-            function countEventRecordings(evento) {
-                return getEventVisibleSections(evento).reduce((acc, s) => acc + s.grabaciones.length, 0);
+            function getLocaleCode() {
+                const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
+                const localeMap = { es: 'es-ES', en: 'en-US', pt: 'pt-BR', ja: 'ja-JP', id: 'id-ID' };
+                return localeMap[lang] || 'es-ES';
             }
 
             function formatEventDate(dateStr) {
                 if (!dateStr) return '';
                 const d = new Date(dateStr);
                 if (isNaN(d.getTime())) return String(dateStr);
-                const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
-                const localeMap = { es: 'es-ES', en: 'en-US', pt: 'pt-BR', ja: 'ja-JP', id: 'id-ID' };
                 try {
-                    return d.toLocaleDateString(localeMap[lang] || 'es-ES', { year: 'numeric', month: 'short', day: 'numeric' });
+                    return d.toLocaleDateString(getLocaleCode(), { year: 'numeric', month: 'short', day: 'numeric' });
                 } catch (e) {
                     return d.toLocaleDateString();
                 }
             }
 
-            function getEventStatusInfo(evento) {
-                if (!evento) return { key: '', label: '', detailText: '', cardText: '' };
+            function formatLocalSessionParts(dateStr) {
+                if (!dateStr) return { date: '', time: '', full: '' };
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return { date: String(dateStr), time: '', full: String(dateStr) };
+                const loc = getLocaleCode();
+                try {
+                    const datePart = d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+                    const timePart = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+                    return {
+                        date: datePart,
+                        time: timePart,
+                        full: `${datePart} · ${timePart}`
+                    };
+                } catch (e) {
+                    const fallback = d.toLocaleString();
+                    return { date: fallback, time: '', full: fallback };
+                }
+            }
 
+            function formatUtcCalendarStamp(ms) {
+                const d = new Date(ms);
+                const pad = (n) => String(n).padStart(2, '0');
+                return (
+                    d.getUTCFullYear() +
+                    pad(d.getUTCMonth() + 1) +
+                    pad(d.getUTCDate()) +
+                    'T' +
+                    pad(d.getUTCHours()) +
+                    pad(d.getUTCMinutes()) +
+                    pad(d.getUTCSeconds()) +
+                    'Z'
+                );
+            }
+
+            function buildGoogleCalendarUrl(info) {
+                const startStamp = formatUtcCalendarStamp(info.startMs);
+                const endStamp = formatUtcCalendarStamp(info.endMs);
+                const params = new URLSearchParams({
+                    action: 'TEMPLATE',
+                    text: info.title || '',
+                    dates: `${startStamp}/${endStamp}`,
+                    details: info.details || '',
+                    location: info.location || ''
+                });
+                return `https://calendar.google.com/calendar/render?${params.toString()}`;
+            }
+
+            function escapeIcsText(str) {
+                return String(str || '')
+                    .replace(/\\/g, '\\\\')
+                    .replace(/\r?\n/g, '\\n')
+                    .replace(/,/g, '\\,')
+                    .replace(/;/g, '\\;');
+            }
+
+            window.downloadSessionIcs = function(sessionUid) {
+                const info = window._SCHEDULED_SESSIONS_REGISTRY && window._SCHEDULED_SESSIONS_REGISTRY[sessionUid];
+                if (!info) return;
+                const dtStamp = formatUtcCalendarStamp(Date.now());
+                const dtStart = formatUtcCalendarStamp(info.startMs);
+                const dtEnd = formatUtcCalendarStamp(info.endMs);
+                const icsLines = [
+                    'BEGIN:VCALENDAR',
+                    'VERSION:2.0',
+                    'PRODID:-//World Wide Devs//Events//ES',
+                    'CALSCALE:GREGORIAN',
+                    'METHOD:PUBLISH',
+                    'BEGIN:VEVENT',
+                    `UID:${sessionUid}@worldwidedevs`,
+                    `DTSTAMP:${dtStamp}`,
+                    `DTSTART:${dtStart}`,
+                    `DTEND:${dtEnd}`,
+                    `SUMMARY:${escapeIcsText(info.title)}`,
+                    info.details ? `DESCRIPTION:${escapeIcsText(info.details)}` : '',
+                    info.location ? `LOCATION:${escapeIcsText(info.location)}` : '',
+                    'END:VEVENT',
+                    'END:VCALENDAR'
+                ].filter(Boolean).join('\r\n');
+
+                const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${slugifyActivityId(info.title, 'sesion')}.ics`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            };
+
+            function parseActivitySessions(item) {
                 const now = Date.now();
-                const startMs = evento.fecha_inicio ? new Date(evento.fecha_inicio).getTime() : NaN;
-                const endMs = evento.fecha_fin ? new Date(evento.fecha_fin).getTime() : NaN;
-                const nextMs = evento.proxima_fecha ? new Date(evento.proxima_fecha).getTime() : NaN;
-                const hasValidStart = !isNaN(startMs);
-                const hasValidEnd = !isNaN(endMs);
-                const hasValidNext = !isNaN(nextMs);
+                const coverFallback = (item && item.imagen) || '/img/networking_ad.png';
+                const normalized = [];
 
-                const rawState = typeof evento.estado === 'string'
-                    ? evento.estado.trim().toLowerCase()
-                    : '';
+                // 1. Estructura unificada: `sesiones`
+                if (item && Array.isArray(item.sesiones)) {
+                    item.sesiones.filter(isItemVisible).forEach(s => {
+                        const startMs = s.fecha ? new Date(s.fecha).getTime() : NaN;
+                        const durationMin = Number(s.duracion_min) > 0 ? Number(s.duracion_min) : 60;
+                        normalized.push({
+                            titulo: getLocalizedString(s.titulo || s.nombre) || '',
+                            seccion: getLocalizedString(s.seccion || s.modulo || s.grupo) || '',
+                            fecha: s.fecha || '',
+                            startMs,
+                            durationMin,
+                            duracion: s.duracion ? String(s.duracion) : '',
+                            plataforma: getLocalizedString(s.plataforma) || '',
+                            enlaceLlamada: s.enlace_llamada || s.sala || '',
+                            ponente: getLocalizedString(s.ponente || s.instructor || s.anfitrion) || '',
+                            portada: s.portada || s.imagen || coverFallback,
+                            grabacion: s.grabacion || s.enlace || s.url || s.link || '',
+                            descarga: s.descarga || s.enlace_descarga || s.downloadUrl || ''
+                        });
+                    });
+                }
 
-                let stateKey = '';
-                let stateLabel = '';
+                // 2. Compatibilidad con `secciones` / `grupos` heredados
+                const legacySections = (item && (item.secciones || item.grupos)) || [];
+                if (Array.isArray(legacySections)) {
+                    legacySections.filter(isItemVisible).forEach(sec => {
+                        const secTitle = getLocalizedString(sec.titulo || sec.nombre) || '';
+                        const recs = sec.grabaciones || sec.videos || sec.enlaces || sec.sesiones || [];
+                        if (Array.isArray(recs)) {
+                            recs.filter(isItemVisible).forEach(r => {
+                                const startMs = r.fecha ? new Date(r.fecha).getTime() : NaN;
+                                normalized.push({
+                                    titulo: getLocalizedString(r.titulo || r.nombre) || '',
+                                    seccion: secTitle,
+                                    fecha: r.fecha || '',
+                                    startMs,
+                                    durationMin: Number(r.duracion_min) > 0 ? Number(r.duracion_min) : 60,
+                                    duracion: r.duracion ? String(r.duracion) : '',
+                                    plataforma: getLocalizedString(r.plataforma) || '',
+                                    enlaceLlamada: r.enlace_llamada || '',
+                                    ponente: getLocalizedString(r.ponente || r.instructor || r.host) || '',
+                                    portada: r.portada || r.imagen || coverFallback,
+                                    grabacion: r.grabacion || r.enlace || r.url || r.link || '',
+                                    descarga: r.descarga || r.enlace_descarga || r.downloadUrl || ''
+                                });
+                            });
+                        }
+                    });
+                }
 
-                if (rawState === 'en_curso' || rawState === 'activo' || rawState === 'ongoing') {
-                    stateKey = 'en_curso';
-                    stateLabel = getUiText('eventStatusOngoing') || 'En curso';
-                } else if (rawState === 'proximo' || rawState === 'upcoming') {
-                    stateKey = 'proximo';
-                    stateLabel = getUiText('eventStatusUpcoming') || 'Próximo';
-                } else if (rawState === 'recurrente' || rawState === 'recurring') {
-                    stateKey = 'recurrente';
-                    stateLabel = getUiText('eventStatusRecurring') || 'Recurrente';
-                } else if (rawState === 'finalizado' || rawState === 'ended') {
-                    stateKey = 'finalizado';
-                    stateLabel = getUiText('eventStatusEnded') || 'Finalizado';
-                } else if (evento.estado && typeof evento.estado === 'object') {
-                    stateKey = 'custom';
-                    stateLabel = getLocalizedString(evento.estado) || '';
-                } else {
-                    // Estado inferido automáticamente según fechas
-                    if (hasValidEnd && endMs < now) {
-                        stateKey = 'finalizado';
-                        stateLabel = getUiText('eventStatusEnded') || 'Finalizado';
-                    } else if (hasValidStart && startMs > now) {
-                        stateKey = 'proximo';
-                        stateLabel = getUiText('eventStatusUpcoming') || 'Próximo';
-                    } else if (hasValidStart && startMs <= now) {
-                        stateKey = 'en_curso';
-                        stateLabel = getUiText('eventStatusOngoing') || 'En curso';
+                // 3. Compatibilidad si solo existe `fecha_inicio` futura sin `sesiones`
+                if (normalized.length === 0 && item && item.fecha_inicio) {
+                    const startMs = new Date(item.fecha_inicio).getTime();
+                    if (!isNaN(startMs) && startMs + 60 * 60000 >= now) {
+                        normalized.push({
+                            titulo: getLocalizedString(item.titulo) || '',
+                            seccion: '',
+                            fecha: item.fecha_inicio,
+                            startMs,
+                            durationMin: Number(item.duracion_min) > 0 ? Number(item.duracion_min) : 60,
+                            duracion: '',
+                            plataforma: getLocalizedString(item.plataforma) || '',
+                            enlaceLlamada: item.enlace_llamada || item.link || '',
+                            ponente: getLocalizedString(item.ponente || item.instructor || item.anfitrion) || '',
+                            portada: coverFallback,
+                            grabacion: '',
+                            descarga: ''
+                        });
                     }
                 }
 
-                const freqText = getLocalizedString(evento.frecuencia) || '';
-                const nextDateStr = hasValidNext ? formatEventDate(evento.proxima_fecha) : '';
-                const startDateStr = hasValidStart ? formatEventDate(evento.fecha_inicio) : '';
-                const endDateStr = hasValidEnd ? formatEventDate(evento.fecha_fin) : '';
+                const liveSessions = [];
+                const upcomingSessions = [];
+                const recordedSessions = [];
 
-                // Texto corto para la tarjeta (sin ruido)
-                let cardText = '';
-                if (nextDateStr && nextMs >= now) {
-                    cardText = nextDateStr;
-                } else if (stateKey === 'proximo' && startDateStr) {
-                    cardText = startDateStr;
-                } else if (stateLabel) {
-                    cardText = stateLabel;
-                } else if (startDateStr) {
-                    cardText = startDateStr;
-                }
+                normalized.forEach(s => {
+                    const hasRecording = Boolean(s.grabacion || s.descarga);
+                    const hasValidDate = !isNaN(s.startMs);
+                    if (hasRecording) {
+                        recordedSessions.push(s);
+                    } else if (hasValidDate) {
+                        const endMs = s.startMs + s.durationMin * 60000;
+                        if (now >= s.startMs && now <= endMs) {
+                            liveSessions.push({ ...s, isLive: true, endMs });
+                        } else if (s.startMs > now) {
+                            upcomingSessions.push({ ...s, isLive: false, endMs });
+                        }
+                    }
+                });
 
-                // Línea discreta para el detalle del evento
-                const detailParts = [];
-                if (stateLabel) detailParts.push(stateLabel);
-                if (nextDateStr && nextMs >= now) {
-                    detailParts.push(`${getUiText('eventNextSession') || 'Próxima sesión'}: ${nextDateStr}`);
-                } else if (stateKey === 'proximo' && startDateStr) {
-                    detailParts.push(startDateStr);
-                } else if (stateKey === 'finalizado' && endDateStr) {
-                    detailParts.push(endDateStr);
-                }
-                if (freqText) detailParts.push(freqText);
+                liveSessions.sort((a, b) => a.startMs - b.startMs);
+                upcomingSessions.sort((a, b) => a.startMs - b.startMs);
+
+                // Agrupar grabaciones por `seccion` preservando orden del JSON
+                const groupMap = new Map();
+                recordedSessions.forEach(rec => {
+                    const secName = rec.seccion || '';
+                    if (!groupMap.has(secName)) {
+                        groupMap.set(secName, []);
+                    }
+                    groupMap.get(secName).push(rec);
+                });
+
+                const recordingGroups = Array.from(groupMap.entries()).map(([titulo, grabaciones], idx) => ({
+                    key: `sec-${idx}`,
+                    titulo,
+                    grabaciones
+                }));
 
                 return {
-                    key: stateKey,
-                    label: stateLabel,
-                    cardText,
-                    detailText: detailParts.join(' · ')
+                    liveSessions,
+                    upcomingSessions,
+                    scheduledSessions: [...liveSessions, ...upcomingSessions],
+                    recordingGroups,
+                    totalRecordings: recordedSessions.length
                 };
             }
 
-            function renderEventosList(visibleEventos, activeTypeFilter = 'all') {
-                const grid = document.getElementById('eventos-grid');
+            function renderActivityCards(items, kind) {
+                const isCourse = kind === 'cursos';
+                const gridId = isCourse ? 'cursos-grid' : 'eventos-grid';
+                const grid = document.getElementById(gridId);
                 if (!grid) return;
                 grid.innerHTML = '';
 
-                const filtered = activeTypeFilter === 'all'
-                    ? visibleEventos
-                    : visibleEventos.filter(ev => getEventTypeKey(ev) === activeTypeFilter);
-
-                if (filtered && filtered.length > 0) {
+                if (items && items.length > 0) {
                     const region = window.currentRegion || 'latam';
                     const lang = typeof getCurrentLanguage === 'function' ? getCurrentLanguage() : 'es';
 
-                    filtered.forEach(evento => {
-                        const eventId = getEventId(evento);
+                    items.forEach(item => {
+                        const itemId = getActivityId(item, isCourse ? 'curso' : 'evento');
                         const card = document.createElement('a');
-                        card.href = buildRoutePath(region, lang, 'eventos', eventId);
+                        card.href = buildRoutePath(region, lang, isCourse ? 'cursos' : 'eventos', itemId);
                         card.className = 'card event-card';
-                        card.setAttribute('data-event-id', eventId);
+                        card.setAttribute('data-activity-id', itemId);
 
-                        const titulo = getLocalizedString(evento.titulo) || '';
-                        const desc = getLocalizedString(evento.descripcion) || '';
-                        const statusInfo = getEventStatusInfo(evento);
-                        const isLiveState = statusInfo.key === 'en_curso' || statusInfo.key === 'recurrente';
+                        const titulo = getLocalizedString(item.titulo) || '';
+                        const desc = getLocalizedString(item.descripcion) || '';
+                        const parsed = parseActivitySessions(item);
+
+                        let rightMetaHtml = '';
+                        if (parsed.liveSessions.length > 0) {
+                            rightMetaHtml = `<span class="event-card-meta-inline is-live"><span class="event-status-dot is-live" aria-hidden="true"></span>${getUiText('liveNow') || 'En vivo'}</span>`;
+                        } else if (parsed.upcomingSessions.length > 0) {
+                            const nextDate = formatEventDate(parsed.upcomingSessions[0].fecha);
+                            if (nextDate) {
+                                rightMetaHtml = `<span class="event-card-meta-inline">${nextDate}</span>`;
+                            }
+                        } else if (isCourse && item.nivel) {
+                            const nivelLabel = getLocalizedString(item.nivel);
+                            if (nivelLabel) {
+                                rightMetaHtml = `<span class="event-card-meta-inline">${nivelLabel}</span>`;
+                            }
+                        }
 
                         card.innerHTML = `
                             <div class="event-card-media">
-                                <img src="${evento.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
+                                <img src="${item.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
                             </div>
                             <div class="event-card-gradient"></div>
                             <div class="event-card-body">
@@ -2138,98 +2301,74 @@ function getCurrentChicagoTime() {
                                 <p class="event-card-desc">${desc}</p>
                                 <div class="event-card-footer">
                                     <span class="event-card-link"><span>${getUiText('viewDetails') || 'Ver detalles'}</span><i class="ri-arrow-right-line"></i></span>
-                                    ${statusInfo.cardText ? `<span class="event-card-meta-inline">${isLiveState ? '<span class="event-status-dot" aria-hidden="true"></span>' : ''}${statusInfo.cardText}</span>` : ''}
+                                    ${rightMetaHtml}
                                 </div>
                             </div>
                         `;
 
                         card.addEventListener('click', (e) => {
                             e.preventDefault();
-                            openEventDetail(eventId, true);
+                            if (isCourse) openCourseDetail(itemId, true);
+                            else openEventDetail(itemId, true);
                         });
 
                         grid.appendChild(card);
                     });
                 } else {
-                    grid.innerHTML = `<p class="loading">${getUiText('noEvents') || 'No hay eventos disponibles'}</p>`;
+                    const emptyMsg = isCourse
+                        ? (getUiText('noCourses') || 'No hay cursos disponibles en este momento.')
+                        : (getUiText('noEvents') || 'No hay eventos disponibles');
+                    grid.innerHTML = `<p class="loading">${emptyMsg}</p>`;
                 }
             }
 
             function renderEventos(eventos) {
-                const grid = document.getElementById('eventos-grid');
-                if (!grid) return;
                 const visibleEventos = (eventos || []).filter(isItemVisible);
                 window._CURRENT_EVENTOS_LIST = visibleEventos;
-
-                const filtersEl = document.getElementById('eventos-type-filters');
-                if (filtersEl) {
-                    const typeMap = new Map();
-                    visibleEventos.forEach(ev => {
-                        const k = getEventTypeKey(ev);
-                        if (!typeMap.has(k)) typeMap.set(k, getEventTypeLabel(ev.tipo));
-                    });
-
-                    if (typeMap.size > 1) {
-                        filtersEl.style.display = 'flex';
-                        let activeFilter = 'all';
-                        const renderFilterPills = () => {
-                            filtersEl.innerHTML = '';
-                            const allBtn = document.createElement('button');
-                            allBtn.type = 'button';
-                            allBtn.className = `events-filter-pill ${activeFilter === 'all' ? 'active' : ''}`;
-                            allBtn.textContent = getUiText('allEventTypes') || 'Todos';
-                            allBtn.addEventListener('click', () => {
-                                activeFilter = 'all';
-                                renderFilterPills();
-                                renderEventosList(visibleEventos, activeFilter);
-                            });
-                            filtersEl.appendChild(allBtn);
-
-                            typeMap.forEach((label, key) => {
-                                const btn = document.createElement('button');
-                                btn.type = 'button';
-                                btn.className = `events-filter-pill ${activeFilter === key ? 'active' : ''}`;
-                                btn.textContent = label;
-                                btn.addEventListener('click', () => {
-                                    activeFilter = key;
-                                    renderFilterPills();
-                                    renderEventosList(visibleEventos, activeFilter);
-                                });
-                                filtersEl.appendChild(btn);
-                            });
-                        };
-                        renderFilterPills();
-                    } else {
-                        filtersEl.style.display = 'none';
-                        filtersEl.innerHTML = '';
-                    }
-                }
-
-                renderEventosList(visibleEventos, 'all');
+                renderActivityCards(visibleEventos, 'eventos');
 
                 if (window.currentViewingEventId) {
                     renderEventoDetalleById(window.currentViewingEventId);
                 }
             }
 
-            function renderEventoDetalleById(eventId) {
-                const detailContent = document.getElementById('evento-detalle-content');
+            function renderCursos(cursos) {
+                const visibleCursos = (cursos || []).filter(isItemVisible);
+                window._CURRENT_CURSOS_LIST = visibleCursos;
+                renderActivityCards(visibleCursos, 'cursos');
+
+                if (window.currentViewingCourseId) {
+                    renderCursoDetalleById(window.currentViewingCourseId);
+                }
+            }
+
+            function renderActivityDetailById(activityId, kind) {
+                const isCourse = kind === 'cursos';
+                const containerId = isCourse ? 'curso-detalle-content' : 'evento-detalle-content';
+                const detailContent = document.getElementById(containerId);
                 if (!detailContent) return;
 
-                const eventos = window._CURRENT_EVENTOS_LIST || ((window._WWD_DATA && window._WWD_DATA.eventos) || []).filter(isItemVisible);
-                const evento = eventos.find(ev => getEventId(ev) === eventId);
+                const list = isCourse
+                    ? (window._CURRENT_CURSOS_LIST || ((window._WWD_DATA && window._WWD_DATA.courses) || []).filter(isItemVisible))
+                    : (window._CURRENT_EVENTOS_LIST || ((window._WWD_DATA && window._WWD_DATA.events) || []).filter(isItemVisible));
 
-                if (!evento) {
+                const item = list.find(entry => getActivityId(entry, isCourse ? 'curso' : 'evento') === activityId);
+                const backFn = isCourse ? 'backToCoursesList(true)' : 'backToEventsList(true)';
+                const backLabel = isCourse
+                    ? (getUiText('backToCourses') || 'Volver a Cursos')
+                    : (getUiText('backToEvents') || 'Volver a Eventos');
+
+                if (!item) {
                     detailContent.innerHTML = `
                         <div class="event-detail-wrapper">
-                            <button type="button" class="project-detail-back-btn" onclick="backToEventsList(true)">
-                                <i class="ri-arrow-left-line"></i> ${getUiText('backToEvents') || 'Volver a Eventos'}
+                            <button type="button" class="project-detail-back-btn" onclick="${backFn}">
+                                <i class="ri-arrow-left-line"></i> ${backLabel}
                             </button>
                             <div class="event-detail-empty">
-                                <h3>${getUiText('eventNotFoundTitle') || 'Evento no encontrado'}</h3>
-                                <p>${getUiText('eventNotFoundDesc') || 'El evento o curso que buscas no existe o ya no está disponible.'}</p>
-                                <button type="button" class="event-detail-btn-primary" onclick="backToEventsList(true)">
-                                    <span>${getUiText('backToEvents') || 'Volver a Eventos'}</span>
+                                <h3>${isCourse ? (getUiText('courseNotFoundTitle') || 'Curso no encontrado') : (getUiText('eventNotFoundTitle') || 'Evento no encontrado')}</h3>
+                                <p>${isCourse ? (getUiText('courseNotFoundDesc') || 'El curso que buscas no existe o ya no está disponible.') : (getUiText('eventNotFoundDesc') || 'El evento que buscas no existe o ya no está disponible.')}</p>
+                                <button type="button" class="event-detail-btn-primary" onclick="${backFn}">
+                                    <span>${backLabel}</span>
                                 </button>
                             </div>
                         </div>
@@ -2237,9 +2376,9 @@ function getCurrentChicagoTime() {
                     return;
                 }
 
-                const titulo = getLocalizedString(evento.titulo) || '';
-                const resumen = getLocalizedString(evento.descripcion) || '';
-                const descripcionCompleta = getLocalizedString(evento.descripcion_completa) || '';
+                const titulo = getLocalizedString(item.titulo) || '';
+                const resumen = getLocalizedString(item.descripcion) || '';
+                const descripcionCompleta = getLocalizedString(item.descripcion_completa) || '';
                 const mainDescRaw = descripcionCompleta.trim() ? descripcionCompleta : resumen;
                 const mainDescHtml = mainDescRaw
                     .split(/<br\s*[\/]?>|\n+/gi)
@@ -2248,21 +2387,24 @@ function getCurrentChicagoTime() {
                     .map(p => `<p>${p}</p>`)
                     .join('');
 
-                const statusInfo = getEventStatusInfo(evento);
-                const isLiveState = statusInfo.key === 'en_curso' || statusInfo.key === 'recurrente';
-                const coverSrc = evento.imagen || '/img/networking_ad.png';
+                const coverSrc = item.imagen || '/img/networking_ad.png';
+                const parsed = parseActivitySessions(item);
 
-                const sections = getEventVisibleSections(evento).filter(s => s.grabaciones.length > 0);
-                const totalRecordings = sections.reduce((acc, s) => acc + s.grabaciones.length, 0);
+                // Línea discreta bajo los botones (solo nivel / ponente si existen en el JSON)
+                const heroMetaParts = [];
+                const nivelText = isCourse ? (getLocalizedString(item.nivel) || '') : '';
+                const hostText = getLocalizedString(item.ponente || item.instructor || item.anfitrion) || '';
+                if (nivelText) heroMetaParts.push(nivelText);
+                if (hostText) heroMetaParts.push(`${getUiText('hostedBy') || 'Con'} ${hostText}`);
+                const heroMetaLine = heroMetaParts.join(' · ');
 
-                // Botones de acción (array `botones` o respaldo desde `link`)
-                const rawButtons = Array.isArray(evento.botones) && evento.botones.length > 0
-                    ? evento.botones.filter(isItemVisible)
-                    : (evento.link ? [{
+                // Botones principales del hero
+                const rawButtons = Array.isArray(item.botones) && item.botones.length > 0
+                    ? item.botones.filter(isItemVisible)
+                    : (item.link ? [{
                         texto: getUiText('joinEvent') || 'Unirse al evento',
-                        url: evento.link,
-                        tipo: 'primario',
-                        icono: 'ri-external-link-line'
+                        url: item.link,
+                        tipo: 'primario'
                     }] : []);
 
                 const buttonsHtml = rawButtons.map((btn, idx) => {
@@ -2289,33 +2431,111 @@ function getCurrentChicagoTime() {
                     `;
                 }).join('');
 
-                // Bloque de secciones y grabaciones (solo si hay grabaciones)
-                let recordingsBlockHtml = '';
+                // 1. Bloque de videollamadas / clases futuras programadas (solo si hay)
+                let scheduleBlockHtml = '';
+                if (parsed.scheduledSessions.length > 0) {
+                    const isMulti = parsed.scheduledSessions.length > 1;
+                    const scheduleHeading = isCourse
+                        ? (isMulti ? (getUiText('upcomingClasses') || 'Próximas clases en vivo') : (getUiText('upcomingClassSingle') || 'Próxima clase en vivo'))
+                        : (isMulti ? (getUiText('upcomingSessions') || 'Próximas videollamadas') : (getUiText('upcomingSessionSingle') || 'Próxima videollamada'));
 
-                if (sections.length > 0 && totalRecordings > 0) {
-                    const tabsHtml = sections.length > 1 ? `
-                        <div class="event-sections-tabs" role="tablist" aria-label="${getUiText('eventRecordings') || 'Grabaciones'}">
-                            <button type="button" class="event-section-tab active" data-section-filter="all" onclick="filterEventDetailSection('all')">
+                    const rowsHtml = parsed.scheduledSessions.map((ses, idx) => {
+                        const when = formatLocalSessionParts(ses.fecha);
+                        const sesTitle = ses.titulo || titulo;
+                        const subParts = [];
+                        if (ses.plataforma) subParts.push(ses.plataforma);
+                        if (ses.ponente) subParts.push(ses.ponente);
+                        const subLine = subParts.join(' · ');
+
+                        const uid = `${kind}-${activityId}-sch-${idx}`;
+                        const calTitle = sesTitle === titulo ? titulo : `${titulo} — ${sesTitle}`;
+                        const calLocation = ses.enlaceLlamada || ses.plataforma || '';
+                        const calDetails = [resumen, ses.enlaceLlamada ? `${ses.plataforma || 'Enlace'}: ${ses.enlaceLlamada}` : ''].filter(Boolean).join('\n\n');
+
+                        const calInfo = {
+                            title: calTitle,
+                            startMs: ses.startMs,
+                            endMs: ses.endMs,
+                            details: calDetails,
+                            location: calLocation
+                        };
+                        window._SCHEDULED_SESSIONS_REGISTRY[uid] = calInfo;
+                        const gcalUrl = buildGoogleCalendarUrl(calInfo);
+
+                        return `
+                            <div class="event-schedule-row">
+                                <div class="event-schedule-when">
+                                    ${ses.isLive
+                                        ? `<span class="event-schedule-live"><span class="event-status-dot is-live" aria-hidden="true"></span>${getUiText('liveNow') || 'En vivo'}</span>`
+                                        : `<span class="event-schedule-date">${when.date}</span>`
+                                    }
+                                    ${when.time ? `<span class="event-schedule-time">${when.time}</span>` : ''}
+                                </div>
+                                <div class="event-schedule-info">
+                                    <h3 class="event-schedule-title">${sesTitle}</h3>
+                                    ${subLine ? `<p class="event-schedule-sub">${subLine}</p>` : ''}
+                                </div>
+                                <div class="event-schedule-actions">
+                                    ${ses.enlaceLlamada ? `
+                                        <a href="${ses.enlaceLlamada}" target="_blank" rel="noopener noreferrer" class="event-schedule-btn-join">
+                                            <span>${getUiText('joinCall') || 'Entrar'}</span>
+                                            <i class="ri-arrow-right-up-line"></i>
+                                        </a>
+                                    ` : ''}
+                                    <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="event-schedule-btn-cal">
+                                        <i class="ri-calendar-event-line"></i>
+                                        <span>${getUiText('addToCalendar') || 'Agendar'}</span>
+                                    </a>
+                                    <button type="button" class="event-schedule-btn-ics" onclick="downloadSessionIcs('${uid}')" title="${getUiText('downloadIcs') || 'Descargar archivo .ics'}" aria-label="${getUiText('downloadIcs') || 'Descargar archivo .ics'}">
+                                        <i class="ri-download-line"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    scheduleBlockHtml = `
+                        <section class="event-schedule-block" aria-label="${scheduleHeading}">
+                            <h2 class="event-schedule-heading">${scheduleHeading}</h2>
+                            <div class="event-schedule-list">
+                                ${rowsHtml}
+                            </div>
+                        </section>
+                    `;
+                }
+
+                // 2. Bloque de grabaciones / clases grabadas (solo si hay)
+                let recordingsBlockHtml = '';
+                if (parsed.recordingGroups.length > 0 && parsed.totalRecordings > 0) {
+                    const namedGroups = parsed.recordingGroups.filter(g => g.titulo);
+                    const showTabs = namedGroups.length > 1;
+                    const recHeading = isCourse
+                        ? (getUiText('courseClasses') || 'Clases grabadas')
+                        : (getUiText('eventRecordings') || 'Grabaciones');
+
+                    const tabsHtml = showTabs ? `
+                        <div class="event-sections-tabs" role="tablist" aria-label="${recHeading}">
+                            <button type="button" class="event-section-tab active" data-section-filter="all" onclick="filterActivityDetailSection('${containerId}', 'all')">
                                 ${getUiText('allSections') || 'Todas'}
                             </button>
-                            ${sections.map(sec => `
-                                <button type="button" class="event-section-tab" data-section-filter="${sec.key}" onclick="filterEventDetailSection('${sec.key}')">
+                            ${parsed.recordingGroups.map(sec => sec.titulo ? `
+                                <button type="button" class="event-section-tab" data-section-filter="${sec.key}" onclick="filterActivityDetailSection('${containerId}', '${sec.key}')">
                                     <span>${sec.titulo}</span>
                                 </button>
-                            `).join('')}
+                            ` : '').join('')}
                         </div>
                     ` : '';
 
-                    const groupsHtml = sections.map(sec => {
+                    const groupsHtml = parsed.recordingGroups.map(sec => {
                         if (!sec.grabaciones.length) return '';
 
                         const cardsHtml = sec.grabaciones.map(rec => {
-                            const recTitle = getLocalizedString(rec.titulo || rec.nombre) || '';
-                            const recCover = rec.portada || rec.imagen || coverSrc;
-                            const recDate = formatEventDate(rec.fecha);
-                            const recDuration = rec.duracion ? String(rec.duracion) : '';
-                            const watchUrl = rec.enlace || rec.url || rec.link || '';
-                            const downloadUrl = rec.enlace_descarga || rec.descarga || rec.downloadUrl || '';
+                            const recTitle = rec.titulo || titulo;
+                            const recCover = rec.portada || coverSrc;
+                            const recDate = rec.fecha ? formatEventDate(rec.fecha) : '';
+                            const recMeta = [recDate, rec.ponente].filter(Boolean).join(' · ');
+                            const watchUrl = rec.grabacion || '';
+                            const downloadUrl = rec.descarga || '';
                             const primaryHref = watchUrl || downloadUrl || '#';
 
                             return `
@@ -2324,13 +2544,13 @@ function getCurrentChicagoTime() {
                                         <img src="${recCover}" alt="${recTitle}" loading="lazy" onerror="this.onerror=null; this.src='${coverSrc}'">
                                         <div class="event-recording-thumb-overlay"></div>
                                         <span class="event-recording-play-badge" aria-hidden="true"><i class="ri-play-fill"></i></span>
-                                        ${recDuration ? `<span class="event-recording-duration">${recDuration}</span>` : ''}
+                                        ${rec.duracion ? `<span class="event-recording-duration">${rec.duracion}</span>` : ''}
                                     </a>
                                     <div class="event-recording-body">
                                         <h4 class="event-recording-title">
                                             <a href="${primaryHref}" target="_blank" rel="noopener noreferrer">${recTitle}</a>
                                         </h4>
-                                        ${recDate ? `<div class="event-recording-meta">${recDate}</div>` : ''}
+                                        ${recMeta ? `<div class="event-recording-meta">${recMeta}</div>` : ''}
                                         <div class="event-recording-actions">
                                             ${watchUrl ? `
                                                 <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="event-recording-link-watch">
@@ -2352,9 +2572,11 @@ function getCurrentChicagoTime() {
 
                         return `
                             <div class="event-recording-group" data-section-key="${sec.key}">
-                                <div class="event-recording-group-header">
-                                    <h3 class="event-recording-group-title">${sec.titulo}</h3>
-                                </div>
+                                ${sec.titulo ? `
+                                    <div class="event-recording-group-header">
+                                        <h3 class="event-recording-group-title">${sec.titulo}</h3>
+                                    </div>
+                                ` : ''}
                                 <div class="event-recordings-grid">
                                     ${cardsHtml}
                                 </div>
@@ -2363,9 +2585,9 @@ function getCurrentChicagoTime() {
                     }).join('');
 
                     recordingsBlockHtml = `
-                        <section class="event-recordings-block" aria-label="${getUiText('eventRecordings') || 'Grabaciones'}">
+                        <section class="event-recordings-block" aria-label="${recHeading}">
                             <div class="event-recordings-header">
-                                <h2 class="event-recordings-heading">${getUiText('eventRecordings') || 'Grabaciones'}</h2>
+                                <h2 class="event-recordings-heading">${recHeading}</h2>
                                 ${tabsHtml}
                             </div>
                             <div class="event-recordings-groups-list">
@@ -2378,9 +2600,9 @@ function getCurrentChicagoTime() {
                 detailContent.innerHTML = `
                     <div class="event-detail-wrapper">
                         <div class="event-detail-topbar">
-                            <button type="button" class="project-detail-back-btn" onclick="backToEventsList(true)">
+                            <button type="button" class="project-detail-back-btn" onclick="${backFn}">
                                 <i class="ri-arrow-left-line"></i>
-                                <span>${getUiText('backToEvents') || 'Volver a Eventos'}</span>
+                                <span>${backLabel}</span>
                             </button>
                         </div>
 
@@ -2389,7 +2611,7 @@ function getCurrentChicagoTime() {
                                 <h1 class="event-detail-hero-title">${titulo}</h1>
                                 ${mainDescHtml ? `<div class="event-detail-hero-desc">${mainDescHtml}</div>` : ''}
                                 ${buttonsHtml ? `<div class="event-detail-actions">${buttonsHtml}</div>` : ''}
-                                ${statusInfo.detailText ? `<div class="event-detail-status-line">${isLiveState ? '<span class="event-status-dot" aria-hidden="true"></span>' : ''}<span>${statusInfo.detailText}</span></div>` : ''}
+                                ${heroMetaLine ? `<div class="event-detail-status-line"><span>${heroMetaLine}</span></div>` : ''}
                             </div>
                             <div class="event-detail-hero-right">
                                 <div class="event-detail-cover">
@@ -2398,14 +2620,24 @@ function getCurrentChicagoTime() {
                             </div>
                         </header>
 
+                        ${scheduleBlockHtml}
                         ${recordingsBlockHtml}
                     </div>
                 `;
             }
+
+            function renderEventoDetalleById(eventId) {
+                renderActivityDetailById(eventId, 'eventos');
+            }
             window.renderEventoDetalleById = renderEventoDetalleById;
 
-            window.filterEventDetailSection = function(sectionKey) {
-                const detailContent = document.getElementById('evento-detalle-content');
+            function renderCursoDetalleById(courseId) {
+                renderActivityDetailById(courseId, 'cursos');
+            }
+            window.renderCursoDetalleById = renderCursoDetalleById;
+
+            window.filterActivityDetailSection = function(containerId, sectionKey) {
+                const detailContent = document.getElementById(containerId);
                 if (!detailContent) return;
                 detailContent.querySelectorAll('.event-section-tab').forEach(tab => {
                     tab.classList.toggle('active', tab.getAttribute('data-section-filter') === sectionKey);
@@ -2414,6 +2646,10 @@ function getCurrentChicagoTime() {
                     const match = sectionKey === 'all' || group.getAttribute('data-section-key') === sectionKey;
                     group.style.display = match ? 'block' : 'none';
                 });
+            };
+
+            window.filterEventDetailSection = function(sectionKey) {
+                window.filterActivityDetailSection('evento-detalle-content', sectionKey);
             };
 
             // === LOAD ADMINS ===
@@ -3661,6 +3897,13 @@ function getCurrentChicagoTime() {
                     createSectionWrapper(sectionConfig, 'eventos-grid', 'calendar-alt');
                     renderEventos(data);
                 },
+                'cursos-carousel': (data, sectionConfig) => {
+                    const visibleData = (data || []).filter(isItemVisible);
+                    window._CURRENT_CURSOS_LIST = visibleData;
+                    if (visibleData.length === 0) return;
+                    createSectionWrapper(sectionConfig, 'cursos-grid', 'book-open');
+                    renderCursos(visibleData);
+                },
                 'admins-roster': (data, sectionConfig) => {
                     createSectionWrapper(sectionConfig, 'admins-grid', 'shield-alt');
                     renderAdmins(data);
@@ -3804,8 +4047,11 @@ function getCurrentChicagoTime() {
                     return;
                 }
 
-                // Special handling for eventos: carousel + type filters + sibling event detail section
-                if (targetId === 'eventos-grid') {
+                // Special handling for eventos & cursos: carousel + sibling detail section
+                if (targetId === 'eventos-grid' || targetId === 'cursos-grid') {
+                    const isCourse = targetId === 'cursos-grid';
+                    const detailSecId = isCourse ? 'content-curso-detalle' : 'content-evento-detalle';
+                    const detailContentId = isCourse ? 'curso-detalle-content' : 'evento-detalle-content';
                     const html = `
                     <section id="${config.id}" class="content-section">
                         <div class="section-header-flex">
@@ -3814,7 +4060,6 @@ function getCurrentChicagoTime() {
                                 <p class="section-subtitle">${subtitle}</p>
                             </div>
                         </div>
-                        <div id="eventos-type-filters" class="events-type-filters" style="display: none;"></div>
                         <div id="${targetId}" class="content-carousel">
                             <div class="loading"><i class="ri-loader-4-line fa-spin"></i> ${getUiText('loading')}</div>
                         </div>
@@ -3823,8 +4068,8 @@ function getCurrentChicagoTime() {
                             <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', 1)" aria-label="${getUiText('nextSlide')}"><i class="ri-arrow-right-s-line"></i></button>
                         </div>
                     </section>
-                    <section id="content-evento-detalle" class="content-section event-detail-section" style="display: none;">
-                        <div id="evento-detalle-content"></div>
+                    <section id="${detailSecId}" class="content-section event-detail-section" style="display: none;">
+                        <div id="${detailContentId}"></div>
                     </section>`;
                     comContainer.insertAdjacentHTML('beforeend', html);
                     return;
@@ -3855,8 +4100,11 @@ function getCurrentChicagoTime() {
                 const title = getLocalizedString(config.title) || config.titleI18n;
                 const subtitle = getLocalizedString(config.subtitle) || config.subtitleI18n;
 
-                // Special handling for eventos: carousel + type filters + sibling event detail section
-                if (targetId === 'eventos-grid') {
+                // Special handling for eventos & cursos: carousel + sibling detail section
+                if (targetId === 'eventos-grid' || targetId === 'cursos-grid') {
+                    const isCourse = targetId === 'cursos-grid';
+                    const detailSecId = isCourse ? 'content-curso-detalle' : 'content-evento-detalle';
+                    const detailContentId = isCourse ? 'curso-detalle-content' : 'evento-detalle-content';
                     const html = `
                     <section id="${config.id}" class="content-section">
                         <div class="section-header-flex">
@@ -3865,7 +4113,6 @@ function getCurrentChicagoTime() {
                                 <p class="section-subtitle">${subtitle}</p>
                             </div>
                         </div>
-                        <div id="eventos-type-filters" class="events-type-filters" style="display: none;"></div>
                         <div id="${targetId}" class="content-carousel">
                             <div class="loading"><i class="ri-loader-4-line fa-spin"></i> ${getUiText('loading')}</div>
                         </div>
@@ -3874,8 +4121,8 @@ function getCurrentChicagoTime() {
                             <button class="carousel-arrow" onclick="scrollCarousel('${targetId}', 1)" aria-label="${getUiText('nextSlide')}"><i class="ri-arrow-right-s-line"></i></button>
                         </div>
                     </section>
-                    <section id="content-evento-detalle" class="content-section event-detail-section" style="display: none;">
-                        <div id="evento-detalle-content"></div>
+                    <section id="${detailSecId}" class="content-section event-detail-section" style="display: none;">
+                        <div id="${detailContentId}"></div>
                     </section>`;
                     comContainer.insertAdjacentHTML('beforeend', html);
                     return;
@@ -3976,7 +4223,9 @@ function getCurrentChicagoTime() {
                     ? targetProjectId
                     : (desiredPage === 'projects'
                         ? window.currentViewingProjectId
-                        : (desiredPage === 'eventos' ? window.currentViewingEventId : null));
+                        : (desiredPage === 'eventos'
+                            ? window.currentViewingEventId
+                            : (desiredPage === 'cursos' ? window.currentViewingCourseId : null)));
 
                 // Limpiar estado de datos previos para forzar recarga limpia de footer y secciones de la nueva región
                 window._WWD_DATA = {
@@ -3986,6 +4235,7 @@ function getCurrentChicagoTime() {
                     admins: [],
                     colaboradores: [],
                     eventos: [],
+                    courses: [],
                     faqs: [],
                     footer: null
                 };
@@ -3993,16 +4243,20 @@ function getCurrentChicagoTime() {
                 setupCustomLocaleSelector();
                 await loadRegionData(currentRegion);
 
-                // Si la página actual (ej. networking) no existe en la nueva región, volver a presentación
+                // Si la página actual (ej. networking o cursos) no existe en la nueva región, volver a presentación
                 let finalPage = desiredPage;
                 if (finalPage === 'networking' && !document.getElementById('content-networking')) {
+                    finalPage = 'presentacion';
+                }
+                if (finalPage === 'cursos' && !document.getElementById('content-cursos')) {
                     finalPage = 'presentacion';
                 }
 
                 window._initialRoutePageId = finalPage;
                 window._initialRouteProjectId = finalPage === 'projects' ? desiredDetail : null;
                 window._initialRouteEventId = finalPage === 'eventos' ? desiredDetail : null;
-                const finalDetail = (finalPage === 'projects' || finalPage === 'eventos') ? desiredDetail : null;
+                window._initialRouteCourseId = finalPage === 'cursos' ? desiredDetail : null;
+                const finalDetail = (finalPage === 'projects' || finalPage === 'eventos' || finalPage === 'cursos') ? desiredDetail : null;
                 switchPage(finalPage, pushUrl, finalDetail);
             }
             window.changeLocale = changeLocale;
@@ -4101,7 +4355,7 @@ function getCurrentChicagoTime() {
                             `;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || null;
+                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || window.currentViewingCourseId || null;
                                     changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', activeDetail, true);
                                 }
                             });
@@ -4125,7 +4379,7 @@ function getCurrentChicagoTime() {
                             btn.innerHTML = `<span>${langNames[langCode] || langCode}</span>`;
                             btn.addEventListener('click', () => {
                                 if (langCode !== currentLang) {
-                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || null;
+                                    const activeDetail = window.currentViewingProjectId || window.currentViewingEventId || window.currentViewingCourseId || null;
                                     changeLocale(currentRegion, langCode, window.currentPageView || 'presentacion', activeDetail, true);
                                 }
                             });
@@ -4196,6 +4450,9 @@ function getCurrentChicagoTime() {
                             }
                         }
                     }
+
+                    // Actualizar navegación ahora que los datos (ej. courses.json) ya están cargados
+                    updateStaticUiI18n();
 
                     // Cargar recursos de la región correspondiente
                     try {

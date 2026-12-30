@@ -82,14 +82,14 @@
       "type": "eventos-carousel",
       "dataFile": "events.json",
       "title": {
-        "es": "Próximos Eventos",
-        "en": "Upcoming Events",
-        "pt": "Próximos Eventos"
+        "es": "Eventos",
+        "en": "Events",
+        "pt": "Eventos"
       },
       "subtitle": {
-        "es": "Charlas técnicas, mentorías y talleres prácticos organizados por miembros y ponentes.",
-        "en": "Technical talks, mentorships and practical workshops organized by members and speakers.",
-        "pt": "Palestras técnicas, mentorias e workshops organizados por membros e palestrantes."
+        "es": "Videollamadas, charlas técnicas y encuentros abiertos de la comunidad.",
+        "en": "Video calls, technical talks and open community gatherings.",
+        "pt": "Videochamadas, palestras técnicas e encontros abertos da comunidade."
       },
       "showInNav": true,
       "navLabel": {
@@ -99,6 +99,30 @@
         "ja": "イベント"
       },
       "navAction": "switchPage('eventos')"
+    },
+    {
+      "id": "content-cursos",
+      "type": "cursos-carousel",
+      "dataFile": "courses.json",
+      "title": {
+        "es": "Cursos",
+        "en": "Courses",
+        "pt": "Cursos"
+      },
+      "subtitle": {
+        "es": "Talleres y rutas prácticas con sesiones en vivo y clases grabadas por miembros de la comunidad.",
+        "en": "Workshops and practical courses with live sessions and recorded classes by community members.",
+        "pt": "Workshops e cursos práticos com sessões ao vivo e aulas gravadas por membros da comunidade."
+      },
+      "showInNav": true,
+      "hideNavWhenEmpty": true,
+      "navLabel": {
+        "es": "Cursos",
+        "en": "Courses",
+        "pt": "Cursos",
+        "ja": "コース"
+      },
+      "navAction": "switchPage('cursos')"
     },
     {
       "id": "content-admins",

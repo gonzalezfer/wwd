@@ -57,11 +57,11 @@
       "type": "proyectos-grid",
       "dataFile": "projects.json",
       "title": {
-        "es": "Proyectos",
+        "ja": "プロジェクト",
         "en": "Projects"
       },
       "subtitle": {
-        "es": "Proyectos creados y desarrollados por la comunidad.",
+        "ja": "コミュニティによって制作・開発されたプロジェクト。",
         "en": "Projects created and developed by the community."
       },
       "showInNav": true,
@@ -78,12 +78,12 @@
       "type": "eventos-carousel",
       "dataFile": "events.json",
       "title": {
-        "ja": "今後のイベント",
-        "en": "Upcoming Events"
+        "ja": "イベント",
+        "en": "Events"
       },
       "subtitle": {
-        "ja": "コミュニティメンバーが開催する技術トーク、メンターシップ、実践的ワークショップ。",
-        "en": "Talks, mentorships and workshops organized by community members."
+        "ja": "コミュニティメンバーが開催する技術トーク、ビデオ通話、交流イベント。",
+        "en": "Talks, video calls and community gatherings organized by members."
       },
       "showInNav": true,
       "navLabel": {
@@ -93,6 +93,28 @@
         "ja": "イベント"
       },
       "navAction": "switchPage('eventos')"
+    },
+    {
+      "id": "content-cursos",
+      "type": "cursos-carousel",
+      "dataFile": "courses.json",
+      "title": {
+        "ja": "コース",
+        "en": "Courses"
+      },
+      "subtitle": {
+        "ja": "ライブセッションと録画講義で学ぶ実践コース。",
+        "en": "Practical courses with live sessions and recorded classes."
+      },
+      "showInNav": true,
+      "hideNavWhenEmpty": true,
+      "navLabel": {
+        "es": "Cursos",
+        "en": "Courses",
+        "pt": "Cursos",
+        "ja": "コース"
+      },
+      "navAction": "switchPage('cursos')"
     },
     {
       "id": "content-admins",

@@ -1,0 +1,44 @@
+[
+  {
+    "_comentario": "COURSE TEMPLATE: Keep 'visible': false until publishing a real course. The 'Courses' nav tab appears automatically once at least one visible course exists.",
+    "visible": false,
+    "id": "example-course",
+    "nivel": {
+      "ja": "初級",
+      "en": "Beginner",
+      "es": "Básico"
+    },
+    "instructor": "Instructor Name",
+    "titulo": {
+      "ja": "コースの例 (テンプレート)",
+      "en": "Example Course (Template)",
+      "es": "Curso de Ejemplo (Plantilla)"
+    },
+    "descripcion": {
+      "ja": "コースの簡潔な説明。",
+      "en": "Concise course description.",
+      "es": "Descripción concisa del curso."
+    },
+    "imagen": "/img/desarrolladores_latam.jpg",
+    "link": "https://chat.whatsapp.com/JW3FVJ8t2FW43bP7xVQpAo",
+    "sesiones": [
+      {
+        "seccion": {
+          "ja": "モジュール 1",
+          "en": "Module 1",
+          "es": "Módulo 1"
+        },
+        "titulo": {
+          "ja": "第1回 — 基礎",
+          "en": "Class 1 — Fundamentals",
+          "es": "Clase 1 — Fundamentos"
+        },
+        "fecha": "2027-02-15T20:00:00+09:00",
+        "duracion_min": 90,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://meet.google.com/",
+        "ponente": "Instructor Name"
+      }
+    ]
+  }
+]

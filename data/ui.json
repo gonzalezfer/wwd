@@ -475,5 +475,89 @@
     "en": "Next session",
     "pt": "Próxima sessão",
     "ja": "次回"
+  },
+  "backToCourses": {
+    "es": "Volver a Cursos",
+    "en": "Back to Courses",
+    "pt": "Voltar aos Cursos",
+    "ja": "コース一覧に戻る"
+  },
+  "noCourses": {
+    "es": "No hay cursos disponibles en este momento.",
+    "en": "No courses available at this time.",
+    "pt": "Não há cursos disponíveis no momento.",
+    "ja": "現在公開中のコースはありません。"
+  },
+  "courseNotFoundTitle": {
+    "es": "Curso no encontrado",
+    "en": "Course not found",
+    "pt": "Curso não encontrado",
+    "ja": "コースが見つかりません"
+  },
+  "courseNotFoundDesc": {
+    "es": "El curso que buscas no existe o ya no está disponible.",
+    "en": "The course you're looking for doesn't exist or is no longer available.",
+    "pt": "O curso que você procura não existe ou não está mais disponível.",
+    "ja": "お探しのコースは存在しないか、公開が終了しています。"
+  },
+  "upcomingSessions": {
+    "es": "Próximas videollamadas",
+    "en": "Upcoming video calls",
+    "pt": "Próximas videochamadas",
+    "ja": "今後のビデオ通話"
+  },
+  "upcomingSessionSingle": {
+    "es": "Próxima videollamada",
+    "en": "Next video call",
+    "pt": "Próxima videochamada",
+    "ja": "次回のビデオ通話"
+  },
+  "upcomingClasses": {
+    "es": "Próximas clases en vivo",
+    "en": "Upcoming live classes",
+    "pt": "Próximas aulas ao vivo",
+    "ja": "今後のライブ講義"
+  },
+  "upcomingClassSingle": {
+    "es": "Próxima clase en vivo",
+    "en": "Next live class",
+    "pt": "Próxima aula ao vivo",
+    "ja": "次回のライブ講義"
+  },
+  "courseClasses": {
+    "es": "Clases grabadas",
+    "en": "Recorded classes",
+    "pt": "Aulas gravadas",
+    "ja": "録画講義"
+  },
+  "liveNow": {
+    "es": "En vivo",
+    "en": "Live now",
+    "pt": "Ao vivo",
+    "ja": "配信中"
+  },
+  "joinCall": {
+    "es": "Entrar",
+    "en": "Join",
+    "pt": "Entrar",
+    "ja": "参加する"
+  },
+  "addToCalendar": {
+    "es": "Agendar",
+    "en": "Add to calendar",
+    "pt": "Agendar",
+    "ja": "予定に追加"
+  },
+  "downloadIcs": {
+    "es": "Descargar archivo .ics",
+    "en": "Download .ics file",
+    "pt": "Baixar arquivo .ics",
+    "ja": ".icsファイルをダウンロード"
+  },
+  "hostedBy": {
+    "es": "Con",
+    "en": "Hosted by",
+    "pt": "Com",
+    "ja": "担当"
   }
 }

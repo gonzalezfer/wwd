@@ -1,0 +1,72 @@
+[
+  {
+    "_comentario": "PLANTILLA DE CURSO: Mantener 'visible': false hasta publicar un curso real. Al agregar al menos un curso visible, la pestaña 'Cursos' aparece automáticamente en la barra superior. Cada sesión futura muestra hora local automática + botón Agendar; al agregarle 'grabacion' pasa a Clases grabadas agrupadas por 'seccion' (ej. Módulo 1, Módulo 2).",
+    "visible": false,
+    "id": "curso-ejemplo",
+    "nivel": {
+      "es": "Básico",
+      "en": "Beginner",
+      "pt": "Iniciante"
+    },
+    "instructor": "Nombre del Instructor",
+    "titulo": {
+      "es": "Curso de Ejemplo (Plantilla)",
+      "en": "Example Course (Template)",
+      "pt": "Curso de Exemplo (Modelo)"
+    },
+    "descripcion": {
+      "es": "Descripción concisa del curso y lo que aprenderás en las sesiones.",
+      "en": "Concise description of the course and what you will learn.",
+      "pt": "Descrição concisa do curso e o que você vai aprender."
+    },
+    "imagen": "/img/desarrolladores_latam.jpg",
+    "link": "https://chat.whatsapp.com/JW3FVJ8t2FW43bP7xVQpAo",
+    "botones": [
+      {
+        "texto": {
+          "es": "Unirse al grupo",
+          "en": "Join group",
+          "pt": "Entrar no grupo"
+        },
+        "url": "https://chat.whatsapp.com/JW3FVJ8t2FW43bP7xVQpAo",
+        "tipo": "primario"
+      }
+    ],
+    "sesiones": [
+      {
+        "seccion": {
+          "es": "Módulo 1",
+          "en": "Module 1",
+          "pt": "Módulo 1"
+        },
+        "titulo": {
+          "es": "Clase 1 — Fundamentos",
+          "en": "Class 1 — Fundamentals",
+          "pt": "Aula 1 — Fundamentos"
+        },
+        "fecha": "2027-02-15T19:00:00-05:00",
+        "duracion_min": 90,
+        "plataforma": "Google Meet",
+        "enlace_llamada": "https://meet.google.com/",
+        "ponente": "Nombre del Instructor"
+      },
+      {
+        "seccion": {
+          "es": "Módulo 1",
+          "en": "Module 1",
+          "pt": "Módulo 1"
+        },
+        "titulo": {
+          "es": "Clase 0 — Instalación y entorno",
+          "en": "Class 0 — Setup & environment",
+          "pt": "Aula 0 — Instalação e ambiente"
+        },
+        "duracion": "45 min",
+        "portada": "/img/desarrolladores_latam.jpg",
+        "ponente": "Nombre del Instructor",
+        "grabacion": "https://drive.google.com/",
+        "descarga": "https://drive.google.com/"
+      }
+    ]
+  }
+]

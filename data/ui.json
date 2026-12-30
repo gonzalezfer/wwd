@@ -445,5 +445,35 @@
     "en": "No recordings published for this event yet.",
     "pt": "Ainda não há gravações publicadas para este evento.",
     "ja": "このイベントの録画はまだ公開されていません。"
+  },
+  "eventStatusOngoing": {
+    "es": "En curso",
+    "en": "Ongoing",
+    "pt": "Em andamento",
+    "ja": "開催中"
+  },
+  "eventStatusUpcoming": {
+    "es": "Próximo",
+    "en": "Upcoming",
+    "pt": "Em breve",
+    "ja": "開催予定"
+  },
+  "eventStatusEnded": {
+    "es": "Finalizado",
+    "en": "Ended",
+    "pt": "Encerrado",
+    "ja": "終了"
+  },
+  "eventStatusRecurring": {
+    "es": "Recurrente",
+    "en": "Recurring",
+    "pt": "Recorrente",
+    "ja": "定期開催"
+  },
+  "eventNextSession": {
+    "es": "Próxima sesión",
+    "en": "Next session",
+    "pt": "Próxima sessão",
+    "ja": "次回"
   }
 }

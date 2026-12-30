@@ -1,9 +1,10 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'. 'secciones' agrupa grabaciones.",
+    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'estado' acepta 'en_curso', 'proximo', 'recurrente' o 'finalizado'. 'proxima_fecha', 'fecha_fin' y 'frecuencia' son opcionales. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'.",
     "visible": false,
     "id": "example-event",
     "tipo": "curso",
+    "estado": "en_curso",
     "titulo": {
       "ja": "イベント・コース名の例 (テンプレート)",
       "en": "Example Event or Course (Template)",
@@ -15,6 +16,8 @@
       "es": "Descripción breve del evento o curso."
     },
     "fecha_inicio": "2026-12-31T18:00:00",
+    "proxima_fecha": "",
+    "fecha_fin": "",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
     "link": "https://chat.whatsapp.com/ejemplo-evento",

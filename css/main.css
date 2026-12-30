@@ -4980,24 +4980,46 @@
             font-weight: 600;
         }
 
-        /* Single minimal top chip on event cards */
-        .event-card-date-chip {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            z-index: 3;
+        /* Minimal inline footer inside event cards (action + quiet status/date) */
+        .event-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .event-card-footer .event-card-link {
+            margin-top: 0;
+        }
+
+        .event-card-meta-inline {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(0, 0, 0, 0.56);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            padding: 5px 11px;
-            border-radius: 8px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #FFFFFF;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.62);
+            white-space: nowrap;
+        }
+
+        .event-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.78);
+            flex-shrink: 0;
+        }
+
+        .event-detail-status-line {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 22px;
+            font-size: 0.84rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.56);
+            letter-spacing: 0.01em;
         }
 
         /* ==============================================================

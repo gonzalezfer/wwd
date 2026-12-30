@@ -1,9 +1,15 @@
 [
   {
-    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'. 'secciones' agrupa grabaciones (ej. Enero, Febrero).",
+    "_comentario": "EJEMPLO / PLANTILLA: Mantener 'visible': false. 'estado' acepta 'en_curso', 'proximo', 'recurrente' o 'finalizado' (si se omite, se calcula con las fechas). 'proxima_fecha', 'fecha_fin' y 'frecuencia' son opcionales. 'tipo' acepta 'evento', 'curso', 'taller' o 'charla'.",
     "visible": false,
     "id": "evento-ejemplo",
     "tipo": "curso",
+    "estado": "en_curso",
+    "frecuencia": {
+      "es": "Mensual",
+      "en": "Monthly",
+      "pt": "Mensal"
+    },
     "titulo": {
       "es": "Nombre del Evento o Curso (Plantilla)",
       "en": "Example Event or Course (Template)",
@@ -20,6 +26,8 @@
       "pt": "Descrição estendida opcional (usa 'descripcion' se omitida)."
     },
     "fecha_inicio": "2026-12-31T18:00:00",
+    "proxima_fecha": "2027-01-20T18:00:00",
+    "fecha_fin": "",
     "imagen": "/img/networking_ad.png",
     "color": "#1a1a2e",
     "link": "https://chat.whatsapp.com/ejemplo-evento",
@@ -61,6 +69,7 @@
   {
     "id": "networking",
     "tipo": "evento",
+    "estado": "en_curso",
     "titulo": {
       "es": "Networking Sesión #2",
       "en": "Networking Session #2",
@@ -72,6 +81,7 @@
       "pt": "Apresente seu projeto para a comunidade, pratique seu pitch e receba feedback construtivo de desenvolvedores da América Latina."
     },
     "fecha_inicio": "2026-09-13T18:00:00",
+    "proxima_fecha": "",
     "imagen": "/img/networking_ad.png",
     "color": "#010023",
     "link": "https://chat.whatsapp.com/CznayZtpbo47GnOlxiBvPS",

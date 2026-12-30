@@ -2019,6 +2019,90 @@ function getCurrentChicagoTime() {
                 }
             }
 
+            function getEventStatusInfo(evento) {
+                if (!evento) return { key: '', label: '', detailText: '', cardText: '' };
+
+                const now = Date.now();
+                const startMs = evento.fecha_inicio ? new Date(evento.fecha_inicio).getTime() : NaN;
+                const endMs = evento.fecha_fin ? new Date(evento.fecha_fin).getTime() : NaN;
+                const nextMs = evento.proxima_fecha ? new Date(evento.proxima_fecha).getTime() : NaN;
+                const hasValidStart = !isNaN(startMs);
+                const hasValidEnd = !isNaN(endMs);
+                const hasValidNext = !isNaN(nextMs);
+
+                const rawState = typeof evento.estado === 'string'
+                    ? evento.estado.trim().toLowerCase()
+                    : '';
+
+                let stateKey = '';
+                let stateLabel = '';
+
+                if (rawState === 'en_curso' || rawState === 'activo' || rawState === 'ongoing') {
+                    stateKey = 'en_curso';
+                    stateLabel = getUiText('eventStatusOngoing') || 'En curso';
+                } else if (rawState === 'proximo' || rawState === 'upcoming') {
+                    stateKey = 'proximo';
+                    stateLabel = getUiText('eventStatusUpcoming') || 'Próximo';
+                } else if (rawState === 'recurrente' || rawState === 'recurring') {
+                    stateKey = 'recurrente';
+                    stateLabel = getUiText('eventStatusRecurring') || 'Recurrente';
+                } else if (rawState === 'finalizado' || rawState === 'ended') {
+                    stateKey = 'finalizado';
+                    stateLabel = getUiText('eventStatusEnded') || 'Finalizado';
+                } else if (evento.estado && typeof evento.estado === 'object') {
+                    stateKey = 'custom';
+                    stateLabel = getLocalizedString(evento.estado) || '';
+                } else {
+                    // Estado inferido automáticamente según fechas
+                    if (hasValidEnd && endMs < now) {
+                        stateKey = 'finalizado';
+                        stateLabel = getUiText('eventStatusEnded') || 'Finalizado';
+                    } else if (hasValidStart && startMs > now) {
+                        stateKey = 'proximo';
+                        stateLabel = getUiText('eventStatusUpcoming') || 'Próximo';
+                    } else if (hasValidStart && startMs <= now) {
+                        stateKey = 'en_curso';
+                        stateLabel = getUiText('eventStatusOngoing') || 'En curso';
+                    }
+                }
+
+                const freqText = getLocalizedString(evento.frecuencia) || '';
+                const nextDateStr = hasValidNext ? formatEventDate(evento.proxima_fecha) : '';
+                const startDateStr = hasValidStart ? formatEventDate(evento.fecha_inicio) : '';
+                const endDateStr = hasValidEnd ? formatEventDate(evento.fecha_fin) : '';
+
+                // Texto corto para la tarjeta (sin ruido)
+                let cardText = '';
+                if (nextDateStr && nextMs >= now) {
+                    cardText = nextDateStr;
+                } else if (stateKey === 'proximo' && startDateStr) {
+                    cardText = startDateStr;
+                } else if (stateLabel) {
+                    cardText = stateLabel;
+                } else if (startDateStr) {
+                    cardText = startDateStr;
+                }
+
+                // Línea discreta para el detalle del evento
+                const detailParts = [];
+                if (stateLabel) detailParts.push(stateLabel);
+                if (nextDateStr && nextMs >= now) {
+                    detailParts.push(`${getUiText('eventNextSession') || 'Próxima sesión'}: ${nextDateStr}`);
+                } else if (stateKey === 'proximo' && startDateStr) {
+                    detailParts.push(startDateStr);
+                } else if (stateKey === 'finalizado' && endDateStr) {
+                    detailParts.push(endDateStr);
+                }
+                if (freqText) detailParts.push(freqText);
+
+                return {
+                    key: stateKey,
+                    label: stateLabel,
+                    cardText,
+                    detailText: detailParts.join(' · ')
+                };
+            }
+
             function renderEventosList(visibleEventos, activeTypeFilter = 'all') {
                 const grid = document.getElementById('eventos-grid');
                 if (!grid) return;
@@ -2041,20 +2125,21 @@ function getCurrentChicagoTime() {
 
                         const titulo = getLocalizedString(evento.titulo) || '';
                         const desc = getLocalizedString(evento.descripcion) || '';
-                        const fecha = formatEventDate(evento.fecha_inicio);
-                        const tipoLabel = evento.tipo ? getEventTypeLabel(evento.tipo) : '';
-                        const chipLabel = [tipoLabel, fecha].filter(Boolean).join(' · ');
+                        const statusInfo = getEventStatusInfo(evento);
+                        const isLiveState = statusInfo.key === 'en_curso' || statusInfo.key === 'recurrente';
 
                         card.innerHTML = `
                             <div class="event-card-media">
                                 <img src="${evento.imagen || '/img/networking_ad.png'}" alt="${titulo}" onerror="this.onerror=null; this.src='/img/networking_ad.png'">
                             </div>
                             <div class="event-card-gradient"></div>
-                            ${chipLabel ? `<div class="event-card-date-chip"><span>${chipLabel}</span></div>` : ''}
                             <div class="event-card-body">
                                 <h3 class="event-card-title">${titulo}</h3>
                                 <p class="event-card-desc">${desc}</p>
-                                <span class="event-card-link"><span>${getUiText('viewDetails') || 'Ver detalles'}</span><i class="ri-arrow-right-line"></i></span>
+                                <div class="event-card-footer">
+                                    <span class="event-card-link"><span>${getUiText('viewDetails') || 'Ver detalles'}</span><i class="ri-arrow-right-line"></i></span>
+                                    ${statusInfo.cardText ? `<span class="event-card-meta-inline">${isLiveState ? '<span class="event-status-dot" aria-hidden="true"></span>' : ''}${statusInfo.cardText}</span>` : ''}
+                                </div>
                             </div>
                         `;
 
@@ -2163,9 +2248,8 @@ function getCurrentChicagoTime() {
                     .map(p => `<p>${p}</p>`)
                     .join('');
 
-                const tipoLabel = getEventTypeLabel(evento.tipo);
-                const fecha = formatEventDate(evento.fecha_inicio);
-                const kickerText = [tipoLabel, fecha].filter(Boolean).join(' · ');
+                const statusInfo = getEventStatusInfo(evento);
+                const isLiveState = statusInfo.key === 'en_curso' || statusInfo.key === 'recurrente';
                 const coverSrc = evento.imagen || '/img/networking_ad.png';
 
                 const sections = getEventVisibleSections(evento).filter(s => s.grabaciones.length > 0);
@@ -2302,10 +2386,10 @@ function getCurrentChicagoTime() {
 
                         <header class="event-detail-hero">
                             <div class="event-detail-hero-left">
-                                ${kickerText ? `<span class="event-detail-type-kicker">${kickerText}</span>` : ''}
                                 <h1 class="event-detail-hero-title">${titulo}</h1>
                                 ${mainDescHtml ? `<div class="event-detail-hero-desc">${mainDescHtml}</div>` : ''}
                                 ${buttonsHtml ? `<div class="event-detail-actions">${buttonsHtml}</div>` : ''}
+                                ${statusInfo.detailText ? `<div class="event-detail-status-line">${isLiveState ? '<span class="event-status-dot" aria-hidden="true"></span>' : ''}<span>${statusInfo.detailText}</span></div>` : ''}
                             </div>
                             <div class="event-detail-hero-right">
                                 <div class="event-detail-cover">
